@@ -30,6 +30,8 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'rol' => 'Patient',
+            'is_actief' => true,
             /* @chisel-2fa */
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
@@ -61,4 +63,12 @@ class UserFactory extends Factory
         ]);
     }
     /* @end-chisel-2fa */
+
+    /**
+     * Gebruiker met een medewerkersrol, bijvoorbeeld 'Tandarts'.
+     */
+    public function metRol(string $rol): static
+    {
+        return $this->state(fn (array $attributes) => ['rol' => $rol]);
+    }
 }
