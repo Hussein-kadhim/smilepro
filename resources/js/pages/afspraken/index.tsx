@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { AppointmentList } from '@/components/appointment-list';
 import type { Appointment } from '@/components/appointment-list';
+import DatabaseError from '@/components/database-error';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { index } from '@/routes/afspraken';
 
@@ -16,10 +17,10 @@ export default function Afspraken({ afspraken, databasefout }: { afspraken: Appo
                 <Card>
                     <CardHeader><CardTitle>Afsprakenoverzicht</CardTitle></CardHeader>
                     <CardContent>
-                        {afspraken.length > 0 ? <AppointmentList appointments={afspraken} /> : (
-                            <p role="status" className="text-sm text-muted-foreground">
-                                {databasefout ? 'Afspraken konden momenteel niet worden opgehaald.' : 'Er zijn geen afspraken beschikbaar.'}
-                            </p>
+                        {databasefout ? (
+                            <DatabaseError>Afspraken konden momenteel niet worden opgehaald.</DatabaseError>
+                        ) : afspraken.length > 0 ? <AppointmentList appointments={afspraken} /> : (
+                            <p role="status" className="text-sm text-muted-foreground">Er zijn geen afspraken beschikbaar.</p>
                         )}
                     </CardContent>
                 </Card>

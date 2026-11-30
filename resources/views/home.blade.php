@@ -35,7 +35,8 @@
         .card p { margin: .5rem 0 0; color: #365767; }
         footer { padding-block: 1.5rem 4rem; border-top: 1px solid #cbdde5; }
         .footer-content { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; font-size: .875rem; }
-        .demo-notice { border: 1px solid #cbdde5; border-left: .3rem solid var(--coral); border-radius: .6rem; background: white; padding: 1rem; }
+        .demo-notice { border: 1px solid #cbdde5; border-radius: .6rem; background: white; padding: 1rem; }
+        .demo-notice[role=alert] { border-color: #fca5a5; border-left: .3rem solid #b91c1c; background: #fef2f2; color: #7f1d1d; }
         @media (max-width: 760px) {
             .hero-grid { grid-template-columns: 1fr; min-height: 0; border-radius: 1.1rem; }
             .hero-image { height: auto; aspect-ratio: 3 / 2; }
@@ -71,7 +72,7 @@
         <section class="wrap modules" id="mondzorg" aria-labelledby="modules-title">
             <h2 id="modules-title">Onze mondzorg</h2>
             @if ($mondzorg->isEmpty())
-                <p class="demo-notice" role="status">De informatie over onze behandelingen is momenteel niet beschikbaar.
+                <p class="demo-notice" role="{{ $databasefout ? 'alert' : 'status' }}">De informatie over onze behandelingen is momenteel niet beschikbaar.
                     @if ($databasefout && app()->environment('local'))
                         <span>Databasequery mislukt.</span>
                     @endif

@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { ArrowUpRight, CalendarDays, CircleCheck, Wallet } from 'lucide-react';
 import { AppointmentList } from '@/components/appointment-list';
 import type { Appointment } from '@/components/appointment-list';
+import DatabaseError from '@/components/database-error';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { dashboard } from '@/routes';
@@ -53,7 +54,11 @@ export default function Dashboard({
                 ) : praktijkmanager || gegevensOnbeschikbaar ? (
                     <Card>
                         <CardHeader><CardTitle>{praktijkmanager ? 'Praktijkoverzicht' : 'Mijn SmilePro-portaal'}</CardTitle></CardHeader>
-                        <CardContent role="status">Gegevens zijn momenteel niet beschikbaar.</CardContent>
+                        <CardContent>
+                            {gegevensOnbeschikbaar ? (
+                                <DatabaseError>Gegevens zijn momenteel niet beschikbaar.</DatabaseError>
+                            ) : <p role="status">Gegevens zijn momenteel niet beschikbaar.</p>}
+                        </CardContent>
                     </Card>
                 ) : (
                     <div className="grid items-start gap-4 lg:grid-cols-3">

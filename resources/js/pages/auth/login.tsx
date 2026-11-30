@@ -1,4 +1,5 @@
 import { Form, Head, usePage } from '@inertiajs/react';
+import DatabaseError from '@/components/database-error';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -28,9 +29,9 @@ export default function Login({ status, canResetPassword }: Props) {
         <>
             <Head title="Inloggen" />
             {authDatabaseDemoFailed && (
-                <p role="status" className="rounded-lg border bg-muted p-3 text-sm">
+                <DatabaseError>
                     De accountdatabase is in dit demo-scenario niet beschikbaar. Kies Toon happy om weer in te loggen.
-                </p>
+                </DatabaseError>
             )}
 
             {/* @chisel-passkeys */}

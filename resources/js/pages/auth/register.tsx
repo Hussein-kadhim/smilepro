@@ -1,4 +1,5 @@
 import { Form, Head, usePage } from '@inertiajs/react';
+import DatabaseError from '@/components/database-error';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -20,9 +21,9 @@ export default function Register({ passwordRules }: Props) {
         <>
             <Head title="Register" />
             {authDatabaseDemoFailed && (
-                <p role="status" className="rounded-lg border bg-muted p-3 text-sm">
+                <DatabaseError>
                     De accountdatabase is in dit demo-scenario niet beschikbaar. Kies Toon happy om weer te registreren.
-                </p>
+                </DatabaseError>
             )}
             <Form
                 inert={authDatabaseDemoFailed}
