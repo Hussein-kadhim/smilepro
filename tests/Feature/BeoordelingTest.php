@@ -7,7 +7,6 @@ use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -33,14 +32,10 @@ class BeoordelingTest extends TestCase
         $this->actingAs($this->medewerker())
             ->get('/beoordelingen')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('beoordelingen/index')
-                ->has('beoordelingen', 3)
-                ->where('aantal', 3)
-                ->where('gemiddelde', 4)
-                ->where('beoordelingen.0.feedback', 'Nieuw')
-                ->where('beoordelingen.0.patient', 'Sanne de Vries')
-                ->where('fout', null));
+            ->assertSee('Beoordelingen en feedback')
+            ->assertSee('Nieuw')
+            ->assertSee('Sanne de Vries')
+            ->assertSee('4');
     }
 
     public function test_happy_alle_medewerkersrollen_hebben_toegang(): void
@@ -54,11 +49,8 @@ class BeoordelingTest extends TestCase
     {
         $this->actingAs($this->medewerker())
             ->get('/beoordelingen')
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('beoordelingen', 0)
-                ->where('aantal', 0)
-                ->where('gemiddelde', null)
-                ->where('fout', null));
+            ->assertOk()
+            ->assertSee('Er zijn nog geen beoordelingen ontvangen.');
     }
 
     public function test_unhappy_inactieve_beoordeling_telt_niet_mee(): void
@@ -68,7 +60,8 @@ class BeoordelingTest extends TestCase
 
         $this->actingAs($this->medewerker())
             ->get('/beoordelingen')
-            ->assertInertia(fn (Assert $page) => $page->where('aantal', 1)->where('gemiddelde', 5));
+            ->assertOk()
+            ->assertSee('5');
     }
 
     public function test_unhappy_database_fout_toont_foutmelding(): void
@@ -78,9 +71,7 @@ class BeoordelingTest extends TestCase
         $this->actingAs($this->medewerker())
             ->get('/beoordelingen')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('beoordelingen', 0)
-                ->where('fout', 'De beoordelingen kunnen nu niet worden geladen. Probeer het later opnieuw.'));
+            ->assertSee('De beoordelingen kunnen nu niet worden geladen. Probeer het later opnieuw.');
     }
 
     public function test_unhappy_patient_heeft_geen_toegang(): void

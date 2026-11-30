@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use Illuminate\Http\Request;
 /* @chisel-password-confirmation */
 use Illuminate\Auth\Middleware\RequirePassword;
 /* @end-chisel-password-confirmation */
@@ -27,7 +28,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:6,1')
         ->name('user-password.update');
 
-    Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+    Route::get('settings/appearance', fn () => view('settings.appearance'))->name('appearance.edit');
+    Route::post('settings/appearance', function (Request $request) {
+        $appearance = $request->validate([
+            'appearance' => ['required', 'in:light,dark,system'],
+        ])['appearance'];
+
+        return back()->cookie('appearance', $appearance, 60 * 24 * 365);
+    })->name('appearance.update');
 });
 
 /* @chisel-passkeys */

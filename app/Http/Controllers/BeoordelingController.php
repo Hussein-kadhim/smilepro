@@ -4,8 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Beoordeling;
 use Illuminate\Database\QueryException;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\View\View;
 
 /**
  * User story #1771: als praktijkmedewerker de beoordelingen en feedback van patiënten bekijken.
@@ -16,7 +15,7 @@ class BeoordelingController extends Controller
      * Toon alle actieve beoordelingen met gemiddelde score en aantal.
      * Alleen bereikbaar voor praktijkmedewerkers (rol-middleware).
      */
-    public function index(): Response
+    public function index(): View
     {
         $beoordelingen = [];
         $gemiddelde = null;
@@ -45,7 +44,7 @@ class BeoordelingController extends Controller
             $fout = 'De beoordelingen kunnen nu niet worden geladen. Probeer het later opnieuw.';
         }
 
-        return Inertia::render('beoordelingen/index', [
+        return view('beoordelingen.index', [
             'beoordelingen' => $beoordelingen,
             'gemiddelde' => $gemiddelde,
             'aantal' => $aantal,

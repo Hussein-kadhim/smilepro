@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -58,6 +60,26 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      * Rollen van praktijkmedewerkers (alles behalve Patient).
      */
     public const MEDEWERKER_ROLLEN = ['Tandarts', 'Tandartsassistent', 'Mondhygienist', 'Praktijkmanager'];
+
+    /**
+     * Rol voor menu en sidebar. Leest users.rol, anders het gekoppelde praktijkaccount.
+     */
+    public function weergaveRol(): string
+    {
+        if (filled($this->rol)) {
+            return $this->rol;
+        }
+
+        if (Schema::hasTable('Gebruiker')) {
+            $rol = DB::table('Gebruiker')->where('Email', $this->email)->value('Rol');
+
+            if (filled($rol)) {
+                return $rol;
+            }
+        }
+
+        return 'Patient';
+    }
 
     /** @return HasOne<Patient, $this> */
     public function patient(): HasOne

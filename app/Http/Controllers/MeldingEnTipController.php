@@ -6,8 +6,7 @@ use App\Models\MeldingEnTip;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\View\View;
 
 /**
  * User story #1762: als patiënt meldingen, behandeladvies en tips bekijken.
@@ -18,7 +17,7 @@ class MeldingEnTipController extends Controller
      * Toon de meldingen en tips van de ingelogde patiënt.
      * Optioneel filteren op type (melding / tip / behandeling).
      */
-    public function index(Request $request): Response
+    public function index(Request $request): View
     {
         $patient = $request->user()->patient;
         $type = $request->query('type');
@@ -56,7 +55,7 @@ class MeldingEnTipController extends Controller
             }
         }
 
-        return Inertia::render('meldingen/index', [
+        return view('meldingen.index', [
             'meldingen' => $meldingen,
             'types' => MeldingEnTip::TYPES,
             'actiefType' => $type,
@@ -75,8 +74,6 @@ class MeldingEnTipController extends Controller
 
         $melding->update(['is_gelezen' => true]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Melding gemarkeerd als gelezen.']);
-
-        return back();
+        return back()->with('status', 'melding-gelezen');
     }
 }

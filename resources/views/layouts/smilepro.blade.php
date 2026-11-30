@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" class="dark">
+<html lang="nl" @class(['dark' => ($appearance ?? 'dark') !== 'light'])>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +13,7 @@
     @php
         $user = auth()->user();
         $naam = $user->name ?? ($defaultNaam ?? 'SmilePro');
-        $rol = $user->rol ?? ($defaultRol ?? 'Gebruiker');
+        $rol = $user?->weergaveRol() ?? ($defaultRol ?? 'Gebruiker');
         $isPatient = $rol === 'Patient';
         $isMedewerker = in_array($rol, \App\Models\User::MEDEWERKER_ROLLEN, true);
         $initialen = collect(explode(' ', $naam))->map(fn ($w) => mb_substr($w, 0, 1))->take(2)->implode('');
@@ -109,13 +109,13 @@
             </ul>
 
             <div class="sp-sidebar-footer w-100">
-                <div class="sp-user-badge">
+                <a href="{{ route('profile.edit') }}" class="sp-user-badge text-decoration-none">
                     <span class="sp-user-avatar">{{ $initialen }}</span>
                     <div class="text-truncate">
                         <div class="fw-semibold text-truncate">{{ $naam }}</div>
                         <div class="text-muted-dark" style="font-size: 0.72rem;">{{ $rol }}</div>
                     </div>
-                </div>
+                </a>
                 @auth
                     <form method="POST" action="{{ route('logout') }}" class="w-100">
                         @csrf

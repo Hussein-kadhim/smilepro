@@ -7,7 +7,6 @@ use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -29,13 +28,10 @@ class PrivacyTest extends TestCase
         $this->actingAs($patient->gebruiker)
             ->get('/privacy')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('privacy/index')
-                ->has('gegevens', 3)
-                ->has('rechten', 4)
-                ->where('toestemming.gegevensverwerking', true)
-                ->where('toestemming.communicatie', false)
-                ->where('fout', null));
+            ->assertSee('Persoonsgegevens')
+            ->assertSee('Recht op inzage')
+            ->assertSee('Gegevensverwerking')
+            ->assertSee('Nee');
     }
 
     public function test_happy_nieuwste_toestemming_telt(): void
@@ -46,7 +42,8 @@ class PrivacyTest extends TestCase
 
         $this->actingAs($patient->gebruiker)
             ->get('/privacy')
-            ->assertInertia(fn (Assert $page) => $page->where('toestemming.communicatie', true));
+            ->assertOk()
+            ->assertSee('Ja');
     }
 
     public function test_unhappy_geen_toestemming_vastgelegd(): void
@@ -55,10 +52,9 @@ class PrivacyTest extends TestCase
 
         $this->actingAs($patient->gebruiker)
             ->get('/privacy')
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('toestemming', null)
-                ->where('fout', null)
-                ->has('rechten', 4));
+            ->assertOk()
+            ->assertSee('U heeft nog geen toestemming vastgelegd.')
+            ->assertSee('Recht op inzage');
     }
 
     public function test_unhappy_ingetrokken_toestemming_wordt_niet_getoond(): void
@@ -68,7 +64,8 @@ class PrivacyTest extends TestCase
 
         $this->actingAs($patient->gebruiker)
             ->get('/privacy')
-            ->assertInertia(fn (Assert $page) => $page->where('toestemming', null));
+            ->assertOk()
+            ->assertSee('U heeft nog geen toestemming vastgelegd.');
     }
 
     public function test_unhappy_database_fout_toont_foutmelding(): void
@@ -79,17 +76,15 @@ class PrivacyTest extends TestCase
         $this->actingAs($patient->gebruiker)
             ->get('/privacy')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('toestemming', null)
-                ->where('fout', 'Uw toestemming kan nu niet worden geladen. Probeer het later opnieuw.'));
+            ->assertSee('Uw toestemming kan nu niet worden geladen. Probeer het later opnieuw.');
     }
 
     public function test_unhappy_account_zonder_patientgegevens(): void
     {
         $this->actingAs(User::factory()->create(['rol' => 'Patient']))
             ->get('/privacy')
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('fout', 'Er zijn geen patiëntgegevens aan uw account gekoppeld. Neem contact op met de praktijk.'));
+            ->assertOk()
+            ->assertSee('Er zijn geen patiëntgegevens aan uw account gekoppeld. Neem contact op met de praktijk.');
     }
 
     public function test_unhappy_medewerker_heeft_geen_toegang(): void

@@ -7,7 +7,6 @@ use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -33,26 +32,22 @@ class MeldingEnTipTest extends TestCase
         $this->actingAs($patient->gebruiker)
             ->get('/meldingen')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('meldingen/index')
-                ->has('meldingen', 2)
-                ->where('meldingen.0.titel', 'Nieuw')
-                ->where('meldingen.1.titel', 'Oud')
-                ->where('fout', null));
+            ->assertSee('Nieuw')
+            ->assertSee('Oud')
+            ->assertDontSee('Van iemand anders');
     }
 
     public function test_happy_patient_filtert_op_type(): void
     {
         $patient = $this->patient();
-        MeldingEnTip::factory()->for($patient)->create(['type' => 'Tip']);
-        MeldingEnTip::factory()->for($patient)->create(['type' => 'Afspraakherinnering']);
+        $tip = MeldingEnTip::factory()->for($patient)->create(['type' => 'Tip', 'titel' => 'Alleen deze tip']);
+        MeldingEnTip::factory()->for($patient)->create(['type' => 'Afspraakherinnering', 'titel' => 'Verborgen herinnering']);
 
         $this->actingAs($patient->gebruiker)
             ->get('/meldingen?type=Tip')
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('meldingen', 1)
-                ->where('meldingen.0.type', 'Tip')
-                ->where('actiefType', 'Tip'));
+            ->assertOk()
+            ->assertSee($tip->titel)
+            ->assertDontSee('Verborgen herinnering');
     }
 
     public function test_happy_patient_markeert_melding_als_gelezen(): void
@@ -73,7 +68,8 @@ class MeldingEnTipTest extends TestCase
 
         $this->actingAs($patient->gebruiker)
             ->get('/meldingen')
-            ->assertInertia(fn (Assert $page) => $page->has('meldingen', 0)->where('fout', null));
+            ->assertOk()
+            ->assertSee('Er zijn op dit moment geen meldingen of tips voor u.');
     }
 
     public function test_unhappy_inactieve_melding_wordt_niet_getoond(): void
@@ -83,7 +79,8 @@ class MeldingEnTipTest extends TestCase
 
         $this->actingAs($patient->gebruiker)
             ->get('/meldingen')
-            ->assertInertia(fn (Assert $page) => $page->has('meldingen', 0));
+            ->assertOk()
+            ->assertSee('Er zijn op dit moment geen meldingen of tips voor u.');
     }
 
     public function test_unhappy_onbekend_filter_toont_alles_met_melding(): void
@@ -93,10 +90,8 @@ class MeldingEnTipTest extends TestCase
 
         $this->actingAs($patient->gebruiker)
             ->get('/meldingen?type=Onzin')
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('meldingen', 2)
-                ->where('actiefType', null)
-                ->where('fout', 'Dit filter bestaat niet. Alle meldingen worden getoond.'));
+            ->assertOk()
+            ->assertSee('Dit filter bestaat niet. Alle meldingen worden getoond.');
     }
 
     public function test_unhappy_database_fout_toont_foutmelding(): void
@@ -107,9 +102,7 @@ class MeldingEnTipTest extends TestCase
         $this->actingAs($patient->gebruiker)
             ->get('/meldingen')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('meldingen', 0)
-                ->where('fout', 'De meldingen kunnen nu niet worden geladen. Probeer het later opnieuw.'));
+            ->assertSee('De meldingen kunnen nu niet worden geladen. Probeer het later opnieuw.');
     }
 
     public function test_unhappy_account_zonder_patientgegevens(): void
@@ -118,8 +111,8 @@ class MeldingEnTipTest extends TestCase
 
         $this->actingAs($gebruiker)
             ->get('/meldingen')
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('fout', 'Er zijn geen patiëntgegevens aan uw account gekoppeld. Neem contact op met de praktijk.'));
+            ->assertOk()
+            ->assertSee('Er zijn geen patiëntgegevens aan uw account gekoppeld. Neem contact op met de praktijk.');
     }
 
     public function test_unhappy_patient_kan_melding_van_ander_niet_aanpassen(): void
