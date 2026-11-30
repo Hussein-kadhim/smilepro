@@ -67,9 +67,9 @@ class ExampleTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         $this->get(route('dashboard', ['demo' => 'unhappy']))->assertOk()
-            ->assertInertia(fn ($page) => $page->where('gegevensOnbeschikbaar', true)->where('overzicht', null));
+            ->assertSee('Gegevens zijn momenteel niet beschikbaar.');
         $this->get(route('afspraken.index', ['demo' => 'unhappy']))->assertOk()
-            ->assertInertia(fn ($page) => $page->where('databasefout', true)->has('afspraken', 0));
+            ->assertSee('Afspraken konden momenteel niet worden opgehaald.');
 
         Exceptions::assertReportedCount(4);
     }

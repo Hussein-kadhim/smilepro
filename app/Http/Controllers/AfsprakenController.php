@@ -7,12 +7,11 @@ use App\Support\DatabaseScenario;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\View\View;
 
 class AfsprakenController extends Controller
 {
-    public function __invoke(Request $request): Response|RedirectResponse
+    public function __invoke(Request $request): View|RedirectResponse
     {
         $account = $request->session()->get('ingelogde_gebruiker');
         $user = $request->user();
@@ -35,6 +34,6 @@ class AfsprakenController extends Controller
             $afspraken = collect();
         }
 
-        return Inertia::render('afspraken/index', compact('afspraken', 'databasefout'));
+        return view('afspraken.index', compact('afspraken', 'databasefout'));
     }
 }

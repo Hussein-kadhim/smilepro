@@ -1,4 +1,3 @@
-import { Link } from '@inertiajs/react';
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -9,6 +8,18 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
 
+function toHref(href: NavItem['href']): string {
+    if (typeof href === 'string') {
+        return href;
+    }
+
+    if (href && typeof href === 'object' && 'url' in href) {
+        return String(href.url);
+    }
+
+    return String(href);
+}
+
 export function NavMain({ items }: { items: NavItem[] }) {
     const { isCurrentUrl } = useCurrentUrl();
 
@@ -17,26 +28,19 @@ export function NavMain({ items }: { items: NavItem[] }) {
             <SidebarGroupLabel>Platform</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
-                    const isBladeRoute = typeof item.href === 'string' && ['/agenda', '/dossier', '/patienten', '/facturen', '/planning'].includes(item.href);
+                    const href = toHref(item.href);
 
                     return (
                         <SidebarMenuItem key={item.title}>
                             <SidebarMenuButton
                                 asChild
-                                isActive={isCurrentUrl(item.href)}
+                                isActive={isCurrentUrl(href)}
                                 tooltip={{ children: item.title }}
                             >
-                                {isBladeRoute ? (
-                                    <a href={item.href}>
-                                        {item.icon && <item.icon />}
-                                        <span>{item.title}</span>
-                                    </a>
-                                ) : (
-                                    <Link href={item.href} prefetch>
-                                        {item.icon && <item.icon />}
-                                        <span>{item.title}</span>
-                                    </Link>
-                                )}
+                                <a href={href}>
+                                    {item.icon && <item.icon />}
+                                    <span>{item.title}</span>
+                                </a>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     );
