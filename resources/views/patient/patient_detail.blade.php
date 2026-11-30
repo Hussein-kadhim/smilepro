@@ -45,6 +45,12 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('planning.index') }}">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>Planningsoverzicht</span>
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('dossier.index') }}">
                         <i class="fa-regular fa-folder-open"></i>
                         <span>Dossieroverzicht</span>
@@ -54,6 +60,12 @@
                     <a href="{{ route('patient.index') }}" class="active">
                         <i class="fa-solid fa-users"></i>
                         <span>Patiëntenoverzicht</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('factuur.index') }}">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <span>Facturenoverzicht</span>
                     </a>
                 </li>
             </ul>

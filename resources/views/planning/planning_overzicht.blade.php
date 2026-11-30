@@ -62,6 +62,12 @@
                         <span>Patiëntenoverzicht</span>
                     </a>
                 </li>
+                <li>
+                    <a href="{{ route('factuur.index') }}">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <span>Facturenoverzicht</span>
+                    </a>
+                </li>
             </ul>
 
             <div class="sp-sidebar-footer w-100">
