@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { CalendarClock, CalendarDays, FolderOpen, LayoutGrid, Users } from 'lucide-react';
+import { CalendarClock, CalendarDays, FileSpreadsheet, FolderOpen, LayoutGrid, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -41,6 +41,11 @@ const mainNavItems: NavItem[] = [
         title: 'Patiëntenoverzicht',
         href: '/patienten',
         icon: Users,
+    },
+    {
+        title: 'Facturenoverzicht',
+        href: '/facturen',
+        icon: FileSpreadsheet,
     },
 ];
 
