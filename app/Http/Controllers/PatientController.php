@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PatientModel;
+use App\Support\DatabaseScenario;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
@@ -23,6 +24,7 @@ class PatientController extends Controller
         $foutmelding = null;
 
         try {
+            DatabaseScenario::check($request, 'Patient');
             if ($zoekterm !== '') {
                 $patienten = $this->patientModel->searchPatienten($zoekterm);
             } else {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AgendaModel;
+use App\Support\DatabaseScenario;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
@@ -24,6 +25,7 @@ class AgendaController extends Controller
         $foutmelding = null;
 
         try {
+            DatabaseScenario::check($request, 'Afspraak');
             $afspraken = $this->agendaModel->getAgendaOverzicht();
             $beschikbaarheid = $this->agendaModel->getBeschikbaarheid();
 

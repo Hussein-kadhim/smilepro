@@ -36,9 +36,17 @@ export default function Dashboard({
                         <p className="text-sm font-medium tracking-wide text-[#bdf0fd]">{praktijkmanager ? 'Praktijkoverzicht' : 'Mijn SmilePro'}</p>
                         <h1 className="text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{naam ? `Welkom, ${naam}` : 'Welkom bij SmilePro'}</h1>
                     </div>
-                    <Button asChild variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white hover:text-[#002941]">
-                        <a href="/">Homepage <ArrowUpRight aria-hidden="true" /></a>
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        <Button asChild variant="outline" className="border-[#bdf0fd]/40 bg-[#bdf0fd]/15 text-[#bdf0fd] hover:bg-[#bdf0fd] hover:text-[#002941]">
+                            <a href="/agenda">Agendaoverzicht</a>
+                        </Button>
+                        <Button asChild variant="outline" className="border-[#bdf0fd]/40 bg-[#bdf0fd]/15 text-[#bdf0fd] hover:bg-[#bdf0fd] hover:text-[#002941]">
+                            <a href="/dossier">Dossieroverzicht</a>
+                        </Button>
+                        <Button asChild variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white hover:text-[#002941]">
+                            <a href="/">Homepage <ArrowUpRight aria-hidden="true" /></a>
+                        </Button>
+                    </div>
                 </header>
                 {metrics ? (
                     <section aria-label="Praktijkcijfers" className="grid gap-4 md:grid-cols-3">

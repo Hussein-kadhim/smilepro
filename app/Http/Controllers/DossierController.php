@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DossierModel;
+use App\Support\DatabaseScenario;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
@@ -23,6 +24,7 @@ class DossierController extends Controller
         $foutmelding = null;
 
         try {
+            DatabaseScenario::check($request, 'MedischDossier');
             $dossiers = $this->dossierModel->getDossierOverzicht();
 
             if ($zoekterm !== '') {
