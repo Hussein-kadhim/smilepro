@@ -1,4 +1,5 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
+import DatabaseError from '@/components/database-error';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -22,17 +23,27 @@ type Props = {
 };
 
 export default function Login({ status, canResetPassword }: Props) {
+    const { authDatabaseDemoFailed } = usePage<{ authDatabaseDemoFailed: boolean }>().props;
+
     return (
         <>
-            <Head title="Log in" />
+            <Head title="Inloggen" />
+            {authDatabaseDemoFailed && (
+                <DatabaseError>
+                    De accountdatabase is in dit demo-scenario niet beschikbaar. Kies Toon happy om weer in te loggen.
+                </DatabaseError>
+            )}
 
             {/* @chisel-passkeys */}
             <PasskeyVerify />
             {/* @end-chisel-passkeys */}
 
             <Form
+                inert={authDatabaseDemoFailed}
                 {...store.form()}
                 resetOnSuccess={['password']}
+                resetOnError={['password']}
+                disableWhileProcessing
                 className="flex flex-col gap-6"
             >
                 {({ processing, errors }) => (
@@ -94,7 +105,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                 data-test="login-button"
                             >
                                 {processing && <Spinner />}
-                                Log in
+                                Inloggen
                             </Button>
                         </div>
 
@@ -110,6 +121,10 @@ export default function Login({ status, canResetPassword }: Props) {
                 )}
             </Form>
 
+            <a href="/praktijk/login" className="text-center text-sm underline">
+                Inloggen met een praktijkaccount
+            </a>
+
             {status && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">
                     {status}
@@ -120,6 +135,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
+    title: 'Inloggen bij SmilePro',
+    description: 'Vul je e-mailadres en wachtwoord in.',
 };
