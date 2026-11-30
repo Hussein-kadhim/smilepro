@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
 
+/**
+ * Agendaoverzicht: geplande afspraken en vrije tijdsloten voor de praktijk.
+ */
 class AgendaController extends Controller
 {
     public function __construct(
@@ -16,6 +19,7 @@ class AgendaController extends Controller
 
     /**
      * Toon het agendaoverzicht met geplande afspraken en beschikbare tijdsloten.
+     * Optioneel filteren via zoekterm in de querystring.
      */
     public function index(Request $request): View
     {
@@ -29,6 +33,7 @@ class AgendaController extends Controller
             $afspraken = $this->agendaModel->getAgendaOverzicht();
             $beschikbaarheid = $this->agendaModel->getBeschikbaarheid();
 
+            // Client-side zoeken gebeurt in Blade; hier filteren we server-side bij submit.
             if ($zoekterm !== '') {
                 $term = mb_strtolower($zoekterm);
                 $afspraken = $afspraken->filter(function ($item) use ($term) {
@@ -56,10 +61,10 @@ class AgendaController extends Controller
         $vrijeTijdsloten = $beschikbaarheid->count();
         $totaalSloten = $totaalAfspraken + $vrijeTijdsloten;
 
-        // Samenvatting van behandelingen opbouwen
+        // Samenvatting van behandelingen voor de overzichtskaarten.
         $behandelingTelling = $afspraken
             ->groupBy('BehandelingNaam')
-            ->map(fn ($groep, $naam) => $groep->count() . 'x ' . $naam)
+            ->map(fn ($groep, $naam) => $groep->count().'x '.$naam)
             ->values()
             ->implode(' | ');
 

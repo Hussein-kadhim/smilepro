@@ -10,6 +10,9 @@ use Illuminate\Http\Response;
 use Illuminate\View\View;
 use Throwable;
 
+/**
+ * Facturenoverzicht en downloadacties voor de praktijk.
+ */
 class FactuurController extends Controller
 {
     public function __construct(
@@ -17,7 +20,8 @@ class FactuurController extends Controller
     ) {}
 
     /**
-     * Toon het facturenoverzicht met betaalstatussen.
+     * Toon het facturenoverzicht met betaalstatussen en totalen.
+     * Optioneel zoeken op factuurnummer, patiënt of status.
      */
     public function index(Request $request): View
     {
@@ -34,6 +38,7 @@ class FactuurController extends Controller
             $foutmelding = 'De factuurgegevens zijn momenteel niet beschikbaar of tijdelijk niet bereikbaar. Probeer het later opnieuw.';
         }
 
+        // Totalen voor de overzichtskaarten boven de tabel.
         $totaalOpenstaand = $facturen->where('Status', 'Openstaand')->sum('Bedrag');
         $totaalBetaald = $facturen->where('Status', 'Betaald')->sum('Bedrag');
         $totaalVervallen = $facturen->where('Status', 'Vervallen')->sum('Bedrag');
@@ -52,7 +57,8 @@ class FactuurController extends Controller
     }
 
     /**
-     * Download een factuur. Vervallen facturen kunnen niet worden gedownload.
+     * Download een factuur als tekstbestand.
+     * Vervallen facturen mogen niet worden gedownload (unhappy path).
      */
     public function download(int $id): Response|RedirectResponse
     {
@@ -64,6 +70,7 @@ class FactuurController extends Controller
                 ->with('actiefout', 'Deze factuur is niet gevonden of niet beschikbaar.');
         }
 
+        // Unhappy path: eerst betaling oplossen voordat download mag.
         if ($factuur->Status === 'Vervallen') {
             return redirect()
                 ->route('factuur.index')

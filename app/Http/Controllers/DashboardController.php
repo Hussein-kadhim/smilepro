@@ -10,13 +10,21 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+/**
+ * Toont het dashboard na inloggen: praktijkcijfers voor managers, recente afspraken voor iedereen.
+ */
 class DashboardController extends Controller
 {
+    /**
+     * Bouw het dashboard op basis van rol en beschikbare gegevens.
+     * Praktijkmanagers zien totalen; andere rollen zien vooral hun recente afspraken.
+     */
     public function __invoke(Request $request): View|RedirectResponse
     {
         $account = $request->session()->get('ingelogde_gebruiker');
         $user = $request->user();
 
+        // Zonder sessie of Fortify-login mag het dashboard niet open.
         if (! isset($account['id']) && ! $user) {
             return redirect()->guest(route('login'));
         }
@@ -30,6 +38,7 @@ class DashboardController extends Controller
         try {
             DatabaseScenario::check($request, 'Afspraak');
             if ($accountId !== null) {
+                // Alleen actieve praktijkmanagers krijgen aggregaties te zien.
                 $praktijkmanager = DB::table('Gebruiker')->where('Id', $accountId)
                     ->where('Rol', 'Praktijkmanager')->where('IsActief', true)->exists();
 
@@ -39,11 +48,13 @@ class DashboardController extends Controller
                         ->where('Status', 'Afgerond')->count();
                     $omzet = DB::table('Factuur')->where('IsActief', true)->where('Status', 'Betaald')->sum('Bedrag');
 
+                    // Leeg dashboard niet forceren als er nog geen cijfers zijn.
                     if ($afspraken > 0 || $omzet > 0) {
                         $overzicht = compact('afspraken', 'behandelingen', 'omzet');
                     }
                 }
 
+                // Iedereen met een account ziet de laatste drie eigen afspraken.
                 $recenteAfspraken = PatientAfspraken::forAccount((int) $accountId)
                     ->orderByDesc('afspraak.Datum')->orderByDesc('afspraak.Starttijd')
                     ->limit(3)->get();

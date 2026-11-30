@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
 
+/**
+ * Planningsoverzicht: afspraken filteren en bevestigen.
+ */
 class PlanningController extends Controller
 {
     public function __construct(
@@ -17,6 +20,7 @@ class PlanningController extends Controller
 
     /**
      * Toon het planningsoverzicht met afspraken en statussen.
+     * Ondersteunt zoeken en filteren op status.
      */
     public function index(Request $request): View
     {
@@ -34,6 +38,7 @@ class PlanningController extends Controller
             $foutmelding = 'De planningsgegevens zijn momenteel niet beschikbaar of tijdelijk niet bereikbaar. Probeer het later opnieuw.';
         }
 
+        // Aantallen per status voor de overzichtskaarten.
         $statusTelling = $afspraken
             ->groupBy('Status')
             ->map(fn ($groep) => $groep->count());
@@ -54,7 +59,8 @@ class PlanningController extends Controller
     }
 
     /**
-     * Bevestig een afspraak. Afgeronde afspraken kunnen niet meer worden bevestigd.
+     * Bevestig een afspraak (status → Geaccepteerd).
+     * Afgeronde afspraken kunnen niet meer worden bevestigd (unhappy path).
      */
     public function bevestigen(int $id): RedirectResponse
     {
@@ -66,6 +72,7 @@ class PlanningController extends Controller
                 ->with('actiefout', 'Deze afspraak is niet gevonden of niet beschikbaar.');
         }
 
+        // Unhappy path: afgeronde afspraak mag niet opnieuw bevestigd worden.
         if ($afspraak->Status === 'Afgerond') {
             return redirect()
                 ->route('planning.index')

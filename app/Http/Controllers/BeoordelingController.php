@@ -12,6 +12,10 @@ use Inertia\Response;
  */
 class BeoordelingController extends Controller
 {
+    /**
+     * Toon alle actieve beoordelingen met gemiddelde score en aantal.
+     * Alleen bereikbaar voor praktijkmedewerkers (rol-middleware).
+     */
     public function index(): Response
     {
         $beoordelingen = [];
@@ -22,6 +26,7 @@ class BeoordelingController extends Controller
         try {
             $query = Beoordeling::query()->where('is_actief', true);
 
+            // Aggregaties vóór de detail-lijst ophalen.
             $aantal = (clone $query)->count();
             $gemiddelde = $aantal > 0 ? round((float) (clone $query)->avg('score'), 1) : null;
 

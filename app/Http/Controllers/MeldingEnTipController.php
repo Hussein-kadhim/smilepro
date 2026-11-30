@@ -14,6 +14,10 @@ use Inertia\Response;
  */
 class MeldingEnTipController extends Controller
 {
+    /**
+     * Toon de meldingen en tips van de ingelogde patiënt.
+     * Optioneel filteren op type (melding / tip / behandeling).
+     */
     public function index(Request $request): Response
     {
         $patient = $request->user()->patient;
@@ -31,6 +35,7 @@ class MeldingEnTipController extends Controller
             $fout = 'Er zijn geen patiëntgegevens aan uw account gekoppeld. Neem contact op met de praktijk.';
         } else {
             try {
+                // Alleen actieve meldingen van deze patiënt, nieuwste eerst.
                 $meldingen = MeldingEnTip::query()
                     ->where('patient_id', $patient->id)
                     ->where('is_actief', true)
@@ -59,6 +64,10 @@ class MeldingEnTipController extends Controller
         ]);
     }
 
+    /**
+     * Markeer één melding als gelezen.
+     * Alleen de eigenaar (patiënt) mag dit doen.
+     */
     public function markeerGelezen(Request $request, MeldingEnTip $melding): RedirectResponse
     {
         // Een patiënt mag alleen zijn eigen meldingen aanpassen.

@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
 
+/**
+ * Dossieroverzicht: medische dossiers, allergieën en behandelhistorie.
+ */
 class DossierController extends Controller
 {
     public function __construct(
@@ -16,6 +19,7 @@ class DossierController extends Controller
 
     /**
      * Toon het dossieroverzicht met medische gegevens en behandelhistorie.
+     * Telt actieve dossiers en patiënten met medische alerts (allergieën).
      */
     public function index(Request $request): View
     {
@@ -50,6 +54,8 @@ class DossierController extends Controller
         }
 
         $actieveDossiers = $dossiers->count();
+
+        // Alleen echte allergieën tellen als medische alert, niet "geen"/"geen bekend".
         $medischeAlerts = $dossiers->filter(function ($item) {
             $allergie = mb_strtolower(trim((string) ($item->Allergieen ?? '')));
 

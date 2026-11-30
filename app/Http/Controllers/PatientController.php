@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
 
+/**
+ * Patiëntenoverzicht en detailpagina, inclusief AVG-communicatietoestemming.
+ */
 class PatientController extends Controller
 {
     public function __construct(
@@ -46,7 +49,7 @@ class PatientController extends Controller
 
     /**
      * Toon de basisgegevens van één patiënt.
-     * Zonder communicatietoestemming wordt openen geweigerd.
+     * Zonder communicatietoestemming wordt openen geweigerd (AVG / unhappy path).
      */
     public function show(Request $request, int $id): View|RedirectResponse
     {
@@ -63,6 +66,7 @@ class PatientController extends Controller
                     ->with('actiefout', 'Deze patiënt is niet gevonden of niet beschikbaar.');
             }
 
+            // Unhappy path: geen AVG-communicatietoestemming → terug naar overzicht.
             if (! $this->patientModel->heeftCommunicatieToestemming($id)) {
                 return redirect()
                     ->route('patient.index')

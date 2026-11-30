@@ -13,6 +13,9 @@ use Inertia\Response;
  */
 class PrivacyController extends Controller
 {
+    /**
+     * Toon privacyregels, rechten en de actuele AVG-toestemming van de patiënt.
+     */
     public function index(Request $request): Response
     {
         $patient = $request->user()->patient;
@@ -44,6 +47,7 @@ class PrivacyController extends Controller
         }
 
         return Inertia::render('privacy/index', [
+            // Statische teksten uit config/privacy.php.
             'gegevens' => config('privacy.gegevens'),
             'rechten' => config('privacy.rechten'),
             'toestemming' => $toestemming,

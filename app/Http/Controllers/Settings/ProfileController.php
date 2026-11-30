@@ -12,10 +12,13 @@ use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Accountinstellingen: profiel bekijken, wijzigen en verwijderen.
+ */
 class ProfileController extends Controller
 {
     /**
-     * Show the user's profile settings page.
+     * Toon de profielinstellingen van de ingelogde gebruiker.
      */
     public function edit(Request $request): Response
     {
@@ -26,12 +29,14 @@ class ProfileController extends Controller
     }
 
     /**
-     * Update the user's profile information.
+     * Werk naam/e-mail van het profiel bij.
+     * Bij een nieuw e-mailadres moet opnieuw geverifieerd worden.
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $request->user()->fill($request->validated());
 
+        // E-mail gewijzigd → verificatie resetten.
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
         }
@@ -44,7 +49,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's profile.
+     * Verwijder het account, log uit en invalideer de sessie.
      */
     public function destroy(ProfileDeleteRequest $request): RedirectResponse
     {

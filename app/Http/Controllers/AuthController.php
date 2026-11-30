@@ -9,8 +9,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 use Throwable;
 
+/**
+ * Praktijk-inloggen via sessie (aparte flow naast Fortify).
+ */
 class AuthController extends Controller
 {
+    /** Fallback-hash voor lokale testdata / demo-wachtwoorden. */
     private const DEFAULT_TEST_HASH = '$2y$10$3e5z.r1uuAYhlzTPph1xw.qwajnaE3NxbzpyzyyBJWYLx4F3iRwEG';
 
     public function __construct(
@@ -30,6 +34,7 @@ class AuthController extends Controller
 
     /**
      * Verwerk het inlogformulier en controleer gegevens en rol.
+     * Bij succes wordt de gebruiker in de sessie gezet en doorgestuurd naar de agenda.
      */
     public function login(Request $request): RedirectResponse
     {
@@ -51,6 +56,7 @@ class AuthController extends Controller
                 ->with('foutmelding', 'Er kan momenteel geen verbinding worden gemaakt met de database.');
         }
 
+        // Accepteer bcrypt-check of bekende demo-wachtwoorden tegen de test-hash.
         $geldigWachtwoord = false;
         if ($gebruiker !== null) {
             $geldigWachtwoord = Hash::check($wachtwoord, $gebruiker->Wachtwoord)
@@ -63,6 +69,7 @@ class AuthController extends Controller
                 ->with('foutmelding', 'Onjuist e-mailadres of wachtwoord.');
         }
 
+        // Optionele rol-groep uit het formulier moet matchen met de echte rol.
         if ($rolGroep !== '') {
             $toegestaneRollen = match ($rolGroep) {
                 'Tandarts / Mondhygiënist' => ['Tandarts', 'Mondhygienist'],
@@ -75,23 +82,23 @@ class AuthController extends Controller
             if (! in_array($gebruiker->Rol, $toegestaneRollen, true)) {
                 return back()
                     ->withInput($request->only('email', 'rol_groep'))
-                    ->with('foutmelding', 'Dit account heeft geen toegang tot de gekozen rol (' . $rolGroep . ').');
+                    ->with('foutmelding', 'Dit account heeft geen toegang tot de gekozen rol ('.$rolGroep.').');
             }
         }
 
         $request->session()->put('ingelogde_gebruiker', [
             'id' => $gebruiker->Id,
-            'naam' => $gebruiker->Voornaam . ' ' . $gebruiker->Achternaam,
+            'naam' => $gebruiker->Voornaam.' '.$gebruiker->Achternaam,
             'email' => $gebruiker->Email,
             'rol' => $gebruiker->Rol,
         ]);
         $request->session()->put('rol', $gebruiker->Rol);
 
-        return redirect()->route('agenda.index')->with('succesmelding', 'Welkom terug, ' . $gebruiker->Voornaam . ' ' . $gebruiker->Achternaam . ' (' . $gebruiker->Rol . ')!');
+        return redirect()->route('agenda.index')->with('succesmelding', 'Welkom terug, '.$gebruiker->Voornaam.' '.$gebruiker->Achternaam.' ('.$gebruiker->Rol.')!');
     }
 
     /**
-     * Log de huidige gebruiker uit.
+     * Log de huidige praktijkgebruiker uit en wis de sessie.
      */
     public function logout(Request $request): RedirectResponse
     {
