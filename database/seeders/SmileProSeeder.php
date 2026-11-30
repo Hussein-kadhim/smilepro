@@ -41,6 +41,9 @@ class SmileProSeeder extends Seeder
                     'updated_at' => now(),
                 ]
             );
+
+            DB::table('users')->where('email', $g['Email'])->where('password', $g['Wachtwoord'])
+                ->update(['practice_account_id' => $g['Id']]);
         }
 
         DB::table('Patient')->insertOrIgnore([

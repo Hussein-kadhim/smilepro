@@ -46,4 +46,17 @@ class PraktijkDashboardTest extends TestCase
             ->get(route('dashboard'))->assertOk()
             ->assertInertia(fn ($page) => $page->component('dashboard')->where('overzicht', null));
     }
+
+    public function test_seeded_manager_can_see_practice_figures_after_fortify_login(): void
+    {
+        $this->seed(SmileProSeeder::class);
+
+        $this->post(route('login.store'), [
+            'email' => 'm.vermeer@smilepro.nl',
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->get(route('dashboard'))->assertOk()
+            ->assertInertia(fn ($page) => $page->component('dashboard')->where('overzicht.afspraken', 4));
+    }
 }

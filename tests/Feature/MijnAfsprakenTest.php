@@ -38,4 +38,17 @@ class MijnAfsprakenTest extends TestCase
     {
         $this->get(route('afspraken.index'))->assertRedirect(route('login'));
     }
+
+    public function test_patient_can_open_own_appointments_after_fortify_login(): void
+    {
+        $this->seed(SmileProSeeder::class);
+
+        $this->post(route('login.store'), [
+            'email' => 'jan.devries@gmail.com',
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->get(route('afspraken.index'))->assertOk()
+            ->assertSee('Geaccepteerd')->assertDontSee('Orthodontie consult');
+    }
 }
