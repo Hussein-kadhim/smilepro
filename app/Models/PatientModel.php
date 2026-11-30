@@ -89,4 +89,29 @@ class PatientModel extends Model
             ->orderBy('Patientnummer', 'asc')
             ->get();
     }
+
+    /**
+     * Haal één actieve patiënt op inclusief basisgegevens.
+     */
+    public function getPatientById(int $id): ?object
+    {
+        return DB::table($this->table)
+            ->select(
+                'Id',
+                'GebruikerId',
+                'Patientnummer',
+                'Voornaam',
+                'Achternaam',
+                'Geboortedatum',
+                'Geslacht',
+                'Telefoonnummer',
+                'Email',
+                'Adres',
+                'IsActief',
+                'Opmerking'
+            )
+            ->where('Id', $id)
+            ->where('IsActief', 1)
+            ->first();
+    }
 }
