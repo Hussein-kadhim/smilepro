@@ -17,7 +17,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
             <SidebarGroupLabel>Platform</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
-                    const isBladeRoute = typeof item.href === 'string' && ['/agenda', '/dossier', '/patienten'].includes(item.href);
+                    const isBladeRoute = typeof item.href === 'string' && ['/agenda', '/dossier', '/patienten', '/planning'].includes(item.href);
 
                     return (
                         <SidebarMenuItem key={item.title}>

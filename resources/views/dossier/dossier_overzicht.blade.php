@@ -49,6 +49,12 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('planning.index') }}">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>Planningsoverzicht</span>
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('dossier.index') }}" class="active">
                         <i class="fa-regular fa-folder-open"></i>
                         <span>Dossieroverzicht</span>

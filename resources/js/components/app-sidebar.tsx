@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { CalendarClock, CalendarDays, FolderOpen, LayoutGrid, Users } from 'lucide-react';
+import { CalendarClock, CalendarDays, ClipboardList, FolderOpen, LayoutGrid, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -31,6 +31,11 @@ const mainNavItems: NavItem[] = [
         title: 'Agendaoverzicht',
         href: '/agenda',
         icon: CalendarClock,
+    },
+    {
+        title: 'Planningsoverzicht',
+        href: '/planning',
+        icon: ClipboardList,
     },
     {
         title: 'Dossieroverzicht',
