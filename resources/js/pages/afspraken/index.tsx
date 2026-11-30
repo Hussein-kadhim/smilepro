@@ -4,7 +4,7 @@ import type { Appointment } from '@/components/appointment-list';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { index } from '@/routes/afspraken';
 
-export default function Afspraken({ afspraken }: { afspraken: Appointment[] }) {
+export default function Afspraken({ afspraken, databasefout }: { afspraken: Appointment[]; databasefout: boolean }) {
     return (
         <>
             <Head title="Mijn afspraken" />
@@ -17,7 +17,9 @@ export default function Afspraken({ afspraken }: { afspraken: Appointment[] }) {
                     <CardHeader><CardTitle>Afsprakenoverzicht</CardTitle></CardHeader>
                     <CardContent>
                         {afspraken.length > 0 ? <AppointmentList appointments={afspraken} /> : (
-                            <p role="status" className="text-sm text-muted-foreground">Er zijn geen afspraken beschikbaar.</p>
+                            <p role="status" className="text-sm text-muted-foreground">
+                                {databasefout ? 'Afspraken konden momenteel niet worden opgehaald.' : 'Er zijn geen afspraken beschikbaar.'}
+                            </p>
                         )}
                     </CardContent>
                 </Card>

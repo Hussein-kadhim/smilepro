@@ -35,12 +35,6 @@
         .card p { margin: .5rem 0 0; color: #365767; }
         footer { padding-block: 1.5rem 4rem; border-top: 1px solid #cbdde5; }
         .footer-content { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; font-size: .875rem; }
-        .demo { position: fixed; right: 1rem; bottom: 1rem; z-index: 1; }
-        .demo summary { cursor: pointer; background: var(--navy); color: white; border-radius: .6rem; padding: .65rem 1rem; font-weight: 700; }
-        .demo-panel { position: absolute; right: 0; bottom: calc(100% + .5rem); width: min(17rem, calc(100vw - 2rem)); border: 1px solid #cbdde5; border-radius: .75rem; padding: .8rem; background: white; box-shadow: 0 .4rem 1.2rem #00294125; }
-        .demo-panel p { margin: 0 0 .5rem; }
-        .demo-panel a { display: block; padding: .5rem; border-radius: .35rem; }
-        .demo-panel a[aria-current="true"] { background: var(--blue); font-weight: 700; }
         .demo-notice { border: 1px solid #cbdde5; border-left: .3rem solid var(--coral); border-radius: .6rem; background: white; padding: 1rem; }
         @media (max-width: 760px) {
             .hero-grid { grid-template-columns: 1fr; min-height: 0; border-radius: 1.1rem; }
@@ -77,7 +71,11 @@
         <section class="wrap modules" id="mondzorg" aria-labelledby="modules-title">
             <h2 id="modules-title">Onze mondzorg</h2>
             @if ($mondzorg->isEmpty())
-                <p class="demo-notice" role="status">De informatie over onze behandelingen is momenteel niet beschikbaar.</p>
+                <p class="demo-notice" role="status">De informatie over onze behandelingen is momenteel niet beschikbaar.
+                    @if ($databasefout && app()->environment('local'))
+                        <span>Databasequery mislukt.</span>
+                    @endif
+                </p>
             @else
                 <div class="grid">
                     @foreach ($mondzorg as $onderdeel)
@@ -96,18 +94,6 @@
             <a href="https://www.pexels.com/photo/a-woman-in-a-dental-chair-looking-at-her-dentist-4971504/">Foto: Gustavo Fring / Pexels</a>
         </div>
     </footer>
-    @if ($demoBeschikbaar)
-        <details class="demo">
-            <summary>Demo scenario</summary>
-            <div class="demo-panel">
-                <p>Lopend scenario: <strong>{{ $toonUnhappy ? 'Unhappy' : 'Happy' }}</strong></p>
-                @if ($databasefout)
-                    <p>Databasequery mislukt. Laravel toont de terugvalmelding.</p>
-                @endif
-                <a href="{{ route('home', ['demo' => 'happy']) }}#mondzorg" @if (! $toonUnhappy) aria-current="true" @endif>Toon happy</a>
-                <a href="{{ route('home', ['demo' => 'unhappy']) }}#mondzorg" @if ($toonUnhappy) aria-current="true" @endif>Toon unhappy</a>
-            </div>
-        </details>
-    @endif
+    <x-database-demo />
 </body>
 </html>

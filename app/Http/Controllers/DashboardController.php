@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PatientAfspraken;
+use App\Support\DatabaseScenario;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,8 +28,9 @@ class DashboardController extends Controller
         $gegevensOnbeschikbaar = false;
         $accountId = $user ? $user->getAttribute('practice_account_id') : ($account['id'] ?? null);
 
-        if ($accountId !== null) {
-            try {
+        try {
+            DatabaseScenario::check($request, 'Afspraak');
+            if ($accountId !== null) {
                 $praktijkmanager = DB::table('Gebruiker')->where('Id', $accountId)
                     ->where('Rol', 'Praktijkmanager')->where('IsActief', true)->exists();
 
@@ -46,10 +48,10 @@ class DashboardController extends Controller
                         ->orderByDesc('afspraak.Datum')->orderByDesc('afspraak.Starttijd')
                         ->limit(3)->get();
                 }
-            } catch (QueryException $exception) {
-                report($exception);
-                $gegevensOnbeschikbaar = true;
             }
+        } catch (QueryException $exception) {
+            report($exception);
+            $gegevensOnbeschikbaar = true;
         }
 
         return Inertia::render('dashboard', [

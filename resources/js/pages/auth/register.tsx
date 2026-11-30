@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -14,10 +14,18 @@ type Props = {
 };
 
 export default function Register({ passwordRules }: Props) {
+    const { authDatabaseDemoFailed } = usePage<{ authDatabaseDemoFailed: boolean }>().props;
+
     return (
         <>
             <Head title="Register" />
+            {authDatabaseDemoFailed && (
+                <p role="status" className="rounded-lg border bg-muted p-3 text-sm">
+                    De accountdatabase is in dit demo-scenario niet beschikbaar. Kies Toon happy om weer te registreren.
+                </p>
+            )}
             <Form
+                inert={authDatabaseDemoFailed}
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
                 disableWhileProcessing

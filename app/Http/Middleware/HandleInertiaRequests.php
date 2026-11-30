@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\DatabaseScenario;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -39,10 +41,28 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'registrationConfirmation' => fn () => $request->session()->get('registration_confirmation'),
+            'authDatabaseDemoFailed' => fn () => $this->authDatabaseDemoFailed($request),
             'auth' => [
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    private function authDatabaseDemoFailed(Request $request): bool
+    {
+        if (! $request->routeIs('login', 'register')) {
+            return false;
+        }
+
+        try {
+            DatabaseScenario::check($request, 'users');
+
+            return false;
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return true;
+        }
     }
 }

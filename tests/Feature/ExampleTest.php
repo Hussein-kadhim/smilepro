@@ -53,4 +53,24 @@ class ExampleTest extends TestCase
         $this->get(route('home', ['demo' => 'unhappy']))->assertOk()
             ->assertSee('<h3>Controle</h3>', escape: false)->assertDontSee('Toon unhappy');
     }
+
+    public function test_database_demo_reports_handled_failures_on_the_other_sprint_pages(): void
+    {
+        $this->app->instance('env', 'local');
+        Exceptions::fake();
+
+        foreach (['login', 'register'] as $route) {
+            $this->get(route($route, ['demo' => 'unhappy']))->assertOk()
+                ->assertSee('Toon unhappy')->assertInertia(fn ($page) => $page->where('authDatabaseDemoFailed', true));
+        }
+
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('dashboard', ['demo' => 'unhappy']))->assertOk()
+            ->assertInertia(fn ($page) => $page->where('gegevensOnbeschikbaar', true)->where('overzicht', null));
+        $this->get(route('afspraken.index', ['demo' => 'unhappy']))->assertOk()
+            ->assertInertia(fn ($page) => $page->where('databasefout', true)->has('afspraken', 0));
+
+        Exceptions::assertReportedCount(4);
+    }
 }

@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -22,15 +22,23 @@ type Props = {
 };
 
 export default function Login({ status, canResetPassword }: Props) {
+    const { authDatabaseDemoFailed } = usePage<{ authDatabaseDemoFailed: boolean }>().props;
+
     return (
         <>
             <Head title="Inloggen" />
+            {authDatabaseDemoFailed && (
+                <p role="status" className="rounded-lg border bg-muted p-3 text-sm">
+                    De accountdatabase is in dit demo-scenario niet beschikbaar. Kies Toon happy om weer in te loggen.
+                </p>
+            )}
 
             {/* @chisel-passkeys */}
             <PasskeyVerify />
             {/* @end-chisel-passkeys */}
 
             <Form
+                inert={authDatabaseDemoFailed}
                 {...store.form()}
                 resetOnSuccess={['password']}
                 resetOnError={['password']}
