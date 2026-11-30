@@ -32,6 +32,9 @@
                 <ul class="navbar-links list-unstyled d-flex align-items-center gap-2 gap-xl-3 mb-0 mx-auto">
                     <li><a href="{{ route('home') }}">Home</a></li>
                     <li><a href="{{ route('agenda.index') }}" class="active">Agendaoverzicht</a></li>
+                    @if (session('ingelogde_gebruiker.rol') === 'Praktijkmanager')
+                        <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                    @endif
                     <li><a href="{{ route('dossier.index') }}">Dossieroverzicht</a></li>
                     <li><a href="{{ route('patient.index') }}">Patiënten</a></li>
                     <li><a href="{{ route('behandeling.index') }}">Behandelingen</a></li>
