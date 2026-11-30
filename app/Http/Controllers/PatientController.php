@@ -41,4 +41,30 @@ class PatientController extends Controller
             'foutmelding' => $foutmelding,
         ]);
     }
+
+    /**
+     * Toon de basisgegevens van één patiënt.
+     */
+    public function show(Request $request, int $id): View
+    {
+        $patient = null;
+        $foutmelding = null;
+
+        try {
+            DatabaseScenario::check($request, 'Patient');
+            $patient = $this->patientModel->getPatientById($id);
+
+            if ($patient === null) {
+                $foutmelding = 'Deze patiënt is niet gevonden of niet beschikbaar.';
+            }
+        } catch (Throwable $e) {
+            $foutmelding = 'Er kan momenteel geen verbinding worden gemaakt met de patiëntgegevens. Probeer het later opnieuw.';
+        }
+
+        return view('patient.patient_detail', [
+            'title' => 'Patiëntgegevens',
+            'patient' => $patient,
+            'foutmelding' => $foutmelding,
+        ]);
+    }
 }
