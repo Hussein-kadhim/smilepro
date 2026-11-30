@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\AfsprakenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DossierController;
@@ -38,3 +39,5 @@ Route::post('/praktijk/logout', [AuthController::class, 'logout'])->name('practi
 Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
 require __DIR__.'/settings.php';
+
+Route::get('/mijn-afspraken', AfsprakenController::class)->name('afspraken.index');

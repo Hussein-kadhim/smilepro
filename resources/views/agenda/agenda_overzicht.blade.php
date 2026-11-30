@@ -35,6 +35,9 @@
                     @if (session('ingelogde_gebruiker.rol') === 'Praktijkmanager')
                         <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
                     @endif
+                    @if (session('ingelogde_gebruiker.rol') === 'Patient')
+                        <li><a href="{{ route('afspraken.index') }}">Mijn afspraken</a></li>
+                    @endif
                     <li><a href="{{ route('dossier.index') }}">Dossieroverzicht</a></li>
                     <li><a href="{{ route('patient.index') }}">Patiënten</a></li>
                     <li><a href="{{ route('behandeling.index') }}">Behandelingen</a></li>
