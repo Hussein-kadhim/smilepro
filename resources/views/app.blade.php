@@ -44,5 +44,6 @@
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />
+        <x-database-demo />
     </body>
 </html>
