@@ -60,7 +60,8 @@ export default function Dashboard({
                             ) : <p role="status">Gegevens zijn momenteel niet beschikbaar.</p>}
                         </CardContent>
                     </Card>
-                ) : (
+                ) : null}
+                {!gegevensOnbeschikbaar && (!praktijkmanager || recenteAfspraken.length > 0) && (
                     <div className="grid items-start gap-4 lg:grid-cols-3">
                         <Card className="lg:col-span-2">
                             <CardHeader><CardTitle>Mijn afspraken</CardTitle></CardHeader>

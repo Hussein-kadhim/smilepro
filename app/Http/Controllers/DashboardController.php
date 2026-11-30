@@ -43,14 +43,15 @@ class DashboardController extends Controller
                     if ($afspraken > 0 || $omzet > 0) {
                         $overzicht = compact('afspraken', 'behandelingen', 'omzet');
                     }
-                } else {
-                    $recenteAfspraken = PatientAfspraken::forAccount((int) $accountId)
-                        ->orderByDesc('afspraak.Datum')->orderByDesc('afspraak.Starttijd')
-                        ->limit(3)->get();
                 }
+
+                $recenteAfspraken = PatientAfspraken::forAccount((int) $accountId)
+                    ->orderByDesc('afspraak.Datum')->orderByDesc('afspraak.Starttijd')
+                    ->limit(3)->get();
             }
         } catch (QueryException $exception) {
             report($exception);
+            $overzicht = null;
             $gegevensOnbeschikbaar = true;
         }
 

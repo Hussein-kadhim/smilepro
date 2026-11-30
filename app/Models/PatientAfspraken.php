@@ -14,7 +14,6 @@ class PatientAfspraken
             ->join('Gebruiker as account', 'account.Id', '=', 'patient.GebruikerId')
             ->join('Behandeling as behandeling', 'behandeling.Id', '=', 'afspraak.BehandelingId')
             ->where('account.Id', $accountId)
-            ->where('account.Rol', 'Patient')
             ->where('account.IsActief', true)
             ->where('patient.IsActief', true)
             ->where('afspraak.IsActief', true)

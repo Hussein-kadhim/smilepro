@@ -50,6 +50,8 @@ class PraktijkDashboardTest extends TestCase
     public function test_seeded_manager_can_see_practice_figures_after_fortify_login(): void
     {
         $this->seed(SmileProSeeder::class);
+        $manager = DB::table('Gebruiker')->where('Email', 'm.vermeer@smilepro.nl')->value('Id');
+        DB::table('Patient')->where('Id', 1)->update(['GebruikerId' => $manager]);
 
         $this->post(route('login.store'), [
             'email' => 'm.vermeer@smilepro.nl',
@@ -57,6 +59,10 @@ class PraktijkDashboardTest extends TestCase
         ])->assertRedirect(route('dashboard', absolute: false));
 
         $this->get(route('dashboard'))->assertOk()
-            ->assertInertia(fn ($page) => $page->component('dashboard')->where('overzicht.afspraken', 4));
+            ->assertInertia(fn ($page) => $page->component('dashboard')->where('overzicht.afspraken', 4)
+                ->has('recenteAfspraken', 1)->where('recenteAfspraken.0.Id', 1));
+        $this->get(route('afspraken.index'))->assertOk()
+            ->assertInertia(fn ($page) => $page->component('afspraken/index')
+                ->has('afspraken', 1)->where('afspraken.0.Id', 1));
     }
 }
