@@ -8,7 +8,9 @@ use App\Http\Controllers\PatientController;
 use Illuminate\Support\Facades\Route;
 
 // Home
-Route::get('/', [AgendaController::class, 'index'])->name('home');
+Route::get('/', fn () => auth()->check() || session()->has('ingelogde_gebruiker')
+    ? view('home')
+    : redirect()->route('login'))->name('home');
 
 // Agendaoverzicht
 Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');
@@ -29,10 +31,9 @@ Route::get('/behandelingen', [AgendaController::class, 'index'])->name('behandel
 Route::get('/facturen', [AgendaController::class, 'index'])->name('factuur.index');
 
 // Inloggen & Uitloggen
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
-Route::post('/logout', [AuthController::class, 'logout']);
+Route::get('/praktijk/login', [AuthController::class, 'showLogin'])->name('practice.login');
+Route::post('/praktijk/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/praktijk/logout', [AuthController::class, 'logout'])->name('practice.logout');
 
 Route::get('/dashboard', DashboardController::class)->name('dashboard');
 

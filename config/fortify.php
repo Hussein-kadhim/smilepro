@@ -73,7 +73,7 @@ return [
     |
     */
 
-    'home' => '/agenda',
+    'home' => '/dashboard',
 
     /*
     |--------------------------------------------------------------------------
@@ -135,7 +135,7 @@ return [
     |
     */
 
-    'views' => false,
+    'views' => true,
 
     /* @chisel-passkeys */
     /*

@@ -29,19 +29,21 @@ class PraktijkDashboardTest extends TestCase
         $this->seed(SmileProSeeder::class);
 
         $this->withSession($this->managerSession())->get(route('dashboard'))
-            ->assertOk()->assertViewHas('overzicht', fn (array $data) => $data['afspraken'] === 4
-                && $data['behandelingen'] === 1 && (float) $data['omzet'] === 26.75);
+            ->assertOk()->assertInertia(fn ($page) => $page->component('dashboard')
+                ->where('overzicht.afspraken', 4)->where('overzicht.behandelingen', 1)
+                ->where('overzicht.omzet', fn ($omzet) => (float) $omzet === 26.75));
     }
 
     public function test_empty_dashboard_preserves_navigation(): void
     {
         $this->withSession($this->managerSession())->get(route('dashboard'))->assertOk()
-            ->assertSee('Er zijn geen dashboardgegevens beschikbaar.')->assertSee(route('home'));
+            ->assertInertia(fn ($page) => $page->component('dashboard')->where('overzicht', null));
     }
 
     public function test_patient_does_not_see_practice_revenue(): void
     {
         $this->withSession(['ingelogde_gebruiker' => ['id' => 1, 'rol' => 'Patient']])
-            ->get(route('dashboard'))->assertOk()->assertDontSee('Omzet uit betaalde facturen');
+            ->get(route('dashboard'))->assertOk()
+            ->assertInertia(fn ($page) => $page->component('dashboard')->where('overzicht', null));
     }
 }

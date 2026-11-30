@@ -49,9 +49,12 @@
                         <span class="btn btn-profile">
                             <i class="fa-solid fa-user-check"></i> {{ $ingelogd['naam'] }} ({{ $ingelogd['rol'] }})
                         </span>
-                        <a href="{{ route('logout') }}" class="btn btn-register">
-                            <i class="fa-solid fa-right-from-bracket"></i> Uitloggen
-                        </a>
+                        <form method="POST" action="{{ route('practice.logout') }}">
+                            @csrf
+                            <button type="submit" class="btn btn-register">
+                                <i class="fa-solid fa-right-from-bracket"></i> Uitloggen
+                            </button>
+                        </form>
                     @else
                         <span class="btn btn-profile">
                             <i class="fa-solid fa-user-doctor"></i> Tandarts

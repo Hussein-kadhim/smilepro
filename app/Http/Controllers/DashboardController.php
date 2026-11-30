@@ -6,11 +6,12 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): View|RedirectResponse
+    public function __invoke(Request $request): Response|RedirectResponse
     {
         $account = $request->session()->get('ingelogde_gebruiker');
 
@@ -40,6 +41,6 @@ class DashboardController extends Controller
             }
         }
 
-        return view('praktijk-dashboard', compact('overzicht'));
+        return Inertia::render('dashboard', compact('overzicht'));
     }
 }
