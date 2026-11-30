@@ -44,7 +44,7 @@ class PlanningController extends Controller
             'status' => $status,
             'foutmelding' => $foutmelding,
             'aantalGepland' => $statusTelling->get('Gepland', 0),
-            'aantalBevestigd' => $statusTelling->get('Bevestigd', 0),
+            'aantalGeaccepteerd' => $statusTelling->get('Geaccepteerd', 0),
             'aantalAfgerond' => $statusTelling->get('Afgerond', 0),
             'aantalGeannuleerd' => $statusTelling->get('Geannuleerd', 0),
         ]);
