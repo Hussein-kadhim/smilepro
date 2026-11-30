@@ -3,6 +3,7 @@
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AfsprakenController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BeoordelingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DossierController;
 use App\Http\Controllers\FactuurController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\PrivacyController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 // Home
@@ -51,6 +53,11 @@ Route::get('/dashboard', DashboardController::class)->name('dashboard');
 // #1809 AVG, privacyregels en rechten (patiënt)
 Route::middleware(['auth', 'verified', 'rol:Patient'])->group(function () {
     Route::get('privacy', [PrivacyController::class, 'index'])->name('privacy.index');
+});
+
+// #1771 Beoordelingen en feedback (praktijkmedewerkers)
+Route::middleware(['auth', 'verified', 'rol:'.implode(',', User::MEDEWERKER_ROLLEN)])->group(function () {
+    Route::get('beoordelingen', [BeoordelingController::class, 'index'])->name('beoordelingen.index');
 });
 
 require __DIR__.'/settings.php';
