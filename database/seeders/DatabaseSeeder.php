@@ -6,6 +6,8 @@ use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DatabaseSeeder extends Seeder
 {
@@ -41,6 +43,25 @@ class DatabaseSeeder extends Seeder
             if (class_exists(__NAMESPACE__.'\\'.$seeder)) {
                 $this->call(__NAMESPACE__.'\\'.$seeder);
             }
+        }
+
+        $this->neemRollenOverVanPraktijkaccounts();
+    }
+
+    /**
+     * Praktijkaccounts (tabel Gebruiker) krijgen in users dezelfde rol.
+     * Zonder dit staat de kolom rol op de standaardwaarde Patient.
+     */
+    private function neemRollenOverVanPraktijkaccounts(): void
+    {
+        if (! Schema::hasTable('Gebruiker') || ! Schema::hasColumn('users', 'practice_account_id')) {
+            return;
+        }
+
+        foreach (DB::table('Gebruiker')->get(['Id', 'Rol']) as $account) {
+            DB::table('users')
+                ->where('practice_account_id', $account->Id)
+                ->update(['rol' => $account->Rol]);
         }
     }
 }
