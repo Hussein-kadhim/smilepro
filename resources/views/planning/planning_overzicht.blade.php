@@ -153,6 +153,17 @@
                     </div>
                 </form>
 
+                @if(!empty($actiefout))
+                    <div class="unhappy-box p-3 mb-3" role="alert">
+                        <div class="fw-bold mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i> Actie mislukt:</div>
+                        <p class="mb-0">{{ $actiefout }}</p>
+                    </div>
+                @endif
+
+                @if(!empty($actiesucces))
+                    <div class="alert alert-success mb-3" role="status">{{ $actiesucces }}</div>
+                @endif
+
                 @if(!empty($foutmelding))
                     <div class="unhappy-box p-3 mt-3" role="alert">
                         <div class="fw-bold mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i> Foutmelding:</div>
@@ -174,6 +185,7 @@
                                     <th>BEHANDELAAR</th>
                                     <th>BEHANDELING</th>
                                     <th>STATUS</th>
+                                    <th class="text-center">ACTIE</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -185,6 +197,12 @@
                                         <td>{{ $afspraak->BehandelaarVoornaam }} {{ $afspraak->BehandelaarAchternaam }}</td>
                                         <td>{{ $afspraak->BehandelingNaam }}</td>
                                         <td><span class="badge text-bg-secondary">{{ $afspraak->Status }}</span></td>
+                                        <td class="text-center">
+                                            <form action="{{ route('planning.bevestigen', $afspraak->Id) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="action-link border-0 bg-transparent p-0">Bevestigen</button>
+                                            </form>
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -197,7 +215,13 @@
                                 <h5 class="fw-bold mb-1">{{ $afspraak->PatientVoornaam }} {{ $afspraak->PatientAchternaam }}</h5>
                                 <p class="small text-muted-dark mb-1">{{ \Carbon\Carbon::parse($afspraak->Datum)->format('d-m-Y') }} · {{ substr((string) $afspraak->Starttijd, 0, 5) }}</p>
                                 <p class="small mb-1">{{ $afspraak->BehandelingNaam }} · {{ $afspraak->BehandelaarVoornaam }} {{ $afspraak->BehandelaarAchternaam }}</p>
-                                <span class="badge text-bg-secondary">{{ $afspraak->Status }}</span>
+                                <div class="d-flex align-items-center justify-content-between gap-2">
+                                    <span class="badge text-bg-secondary">{{ $afspraak->Status }}</span>
+                                    <form action="{{ route('planning.bevestigen', $afspraak->Id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="action-link border-0 bg-transparent p-0">Bevestigen</button>
+                                    </form>
+                                </div>
                             </div>
                         @endforeach
                     </div>

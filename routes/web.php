@@ -20,6 +20,7 @@ Route::get('/agendaoverzicht', [AgendaController::class, 'index']);
 // Planningsoverzicht
 Route::get('/planning', [PlanningController::class, 'index'])->name('planning.index');
 Route::get('/planningsoverzicht', [PlanningController::class, 'index']);
+Route::post('/planning/{id}/bevestigen', [PlanningController::class, 'bevestigen'])->whereNumber('id')->name('planning.bevestigen');
 
 // Dossieroverzicht
 Route::get('/dossier', [DossierController::class, 'index'])->name('dossier.index');
