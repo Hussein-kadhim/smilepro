@@ -45,4 +45,30 @@ class FacturenOverzichtTest extends TestCase
         $response->assertSee('Foutmelding');
         $response->assertSee('De factuurgegevens zijn momenteel niet beschikbaar of tijdelijk niet bereikbaar.');
     }
+
+    public function test_happy_path_download_van_betaalde_factuur_werkt(): void
+    {
+        $this->seed(SmileProSeeder::class);
+
+        $response = $this->get('/facturen/1/download');
+
+        $response->assertOk();
+        $response->assertHeader('content-disposition');
+        $response->assertSee('F2026-001');
+    }
+
+    public function test_unhappy_path_download_van_vervallen_factuur_mislukt(): void
+    {
+        $this->seed(SmileProSeeder::class);
+
+        $response = $this->get('/facturen/3/download');
+
+        $response->assertRedirect(route('factuur.index'));
+        $response->assertSessionHas('actiefout');
+
+        $this->followRedirects($response)
+            ->assertSee('Actie mislukt')
+            ->assertSee('F2026-003')
+            ->assertSee('vervallen');
+    }
 }

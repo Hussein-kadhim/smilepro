@@ -37,6 +37,7 @@ Route::get('/patienten/{id}', [PatientController::class, 'show'])->whereNumber('
 Route::get('/behandelingen', [AgendaController::class, 'index'])->name('behandeling.index');
 Route::get('/facturen', [FactuurController::class, 'index'])->name('factuur.index');
 Route::get('/facturenoverzicht', [FactuurController::class, 'index']);
+Route::get('/facturen/{id}/download', [FactuurController::class, 'download'])->whereNumber('id')->name('factuur.download');
 
 // Inloggen & Uitloggen
 Route::get('/praktijk/login', [AuthController::class, 'showLogin'])->name('practice.login');

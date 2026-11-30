@@ -86,4 +86,27 @@ class FactuurModel extends Model
             ->orderBy('f.Factuurnummer', 'desc')
             ->get();
     }
+
+    /**
+     * Haal één actieve factuur op.
+     */
+    public function getFactuurById(int $id): ?object
+    {
+        return DB::table('Factuur as f')
+            ->join('Patient as p', 'f.PatientId', '=', 'p.Id')
+            ->select(
+                'f.Id',
+                'f.Factuurnummer',
+                'f.Factuurdatum',
+                'f.Bedrag',
+                'f.Status',
+                'f.Opmerking',
+                'p.Patientnummer',
+                'p.Voornaam as PatientVoornaam',
+                'p.Achternaam as PatientAchternaam'
+            )
+            ->where('f.Id', $id)
+            ->where('f.IsActief', 1)
+            ->first();
+    }
 }
