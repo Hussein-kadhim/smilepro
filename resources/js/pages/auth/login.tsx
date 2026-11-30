@@ -24,7 +24,7 @@ type Props = {
 export default function Login({ status, canResetPassword }: Props) {
     return (
         <>
-            <Head title="Log in" />
+            <Head title="Inloggen" />
 
             {/* @chisel-passkeys */}
             <PasskeyVerify />
@@ -33,6 +33,8 @@ export default function Login({ status, canResetPassword }: Props) {
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
+                resetOnError={['password']}
+                disableWhileProcessing
                 className="flex flex-col gap-6"
             >
                 {({ processing, errors }) => (
@@ -94,7 +96,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                 data-test="login-button"
                             >
                                 {processing && <Spinner />}
-                                Log in
+                                Inloggen
                             </Button>
                         </div>
 
@@ -124,6 +126,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
+    title: 'Inloggen bij SmilePro',
+    description: 'Vul je e-mailadres en wachtwoord in.',
 };
