@@ -8,6 +8,7 @@ use App\Http\Controllers\DossierController;
 use App\Http\Controllers\FactuurController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\PlanningController;
 use Illuminate\Support\Facades\Route;
 
 // Home
@@ -16,6 +17,10 @@ Route::get('/', HomeController::class)->name('home');
 // Agendaoverzicht
 Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');
 Route::get('/agendaoverzicht', [AgendaController::class, 'index']);
+
+// Planningsoverzicht
+Route::get('/planning', [PlanningController::class, 'index'])->name('planning.index');
+Route::get('/planningsoverzicht', [PlanningController::class, 'index']);
 
 // Dossieroverzicht
 Route::get('/dossier', [DossierController::class, 'index'])->name('dossier.index');
