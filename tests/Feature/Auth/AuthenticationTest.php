@@ -78,6 +78,20 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_logout_via_inertia_laadt_homepage_volledig_opnieuw()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->withHeaders(['X-Inertia' => 'true'])
+            ->post(route('logout'));
+
+        $response->assertStatus(409);
+        $response->assertHeader('X-Inertia-Location', route('home'));
+
+        $this->assertGuest();
+    }
+
     public function test_users_are_rate_limited()
     {
         $user = User::factory()->create();
