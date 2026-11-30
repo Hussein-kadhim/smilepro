@@ -48,6 +48,10 @@ class MijnAfsprakenTest extends TestCase
             'password' => 'password',
         ])->assertRedirect(route('dashboard', absolute: false));
 
+        $this->get(route('dashboard'))->assertOk()->assertInertia(fn ($page) => $page
+            ->component('dashboard')->where('overzicht', null)
+            ->has('recenteAfspraken', 1)->where('recenteAfspraken.0.Status', 'Geaccepteerd'));
+
         $this->get(route('afspraken.index'))->assertOk()
             ->assertSee('Geaccepteerd')->assertDontSee('Orthodontie consult');
     }

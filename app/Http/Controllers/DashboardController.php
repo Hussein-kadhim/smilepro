@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PatientAfspraken;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,14 +22,17 @@ class DashboardController extends Controller
         }
 
         $overzicht = null;
+        $recenteAfspraken = collect();
+        $praktijkmanager = false;
+        $gegevensOnbeschikbaar = false;
         $accountId = $user ? $user->getAttribute('practice_account_id') : ($account['id'] ?? null);
 
         if ($accountId !== null) {
             try {
-                $actief = DB::table('Gebruiker')->where('Id', $accountId)
+                $praktijkmanager = DB::table('Gebruiker')->where('Id', $accountId)
                     ->where('Rol', 'Praktijkmanager')->where('IsActief', true)->exists();
 
-                if ($actief) {
+                if ($praktijkmanager) {
                     $afspraken = DB::table('Afspraak')->where('IsActief', true)->count();
                     $behandelingen = DB::table('Afspraak')->where('IsActief', true)
                         ->where('Status', 'Afgerond')->count();
@@ -37,15 +41,25 @@ class DashboardController extends Controller
                     if ($afspraken > 0 || $omzet > 0) {
                         $overzicht = compact('afspraken', 'behandelingen', 'omzet');
                     }
+                } else {
+                    $recenteAfspraken = PatientAfspraken::forAccount((int) $accountId)
+                        ->orderByDesc('afspraak.Datum')->orderByDesc('afspraak.Starttijd')
+                        ->limit(3)->get();
                 }
             } catch (QueryException $exception) {
                 report($exception);
+                $gegevensOnbeschikbaar = true;
             }
         }
 
         return Inertia::render('dashboard', [
             'overzicht' => $overzicht,
+            'recenteAfspraken' => $recenteAfspraken,
+            'praktijkmanager' => $praktijkmanager,
+            'gegevensOnbeschikbaar' => $gegevensOnbeschikbaar,
+            'naam' => $user?->name ?? ($account['naam'] ?? null),
             'afsprakenUrl' => route('afspraken.index'),
+            'profielUrl' => $user ? route('profile.edit') : null,
         ]);
     }
 }
