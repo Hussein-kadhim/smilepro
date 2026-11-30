@@ -1,0 +1,501 @@
+:root {
+    --soft-blue: #BDF0FD;
+    --midnight-navy: #002941;
+    --coral-orange: #FD6E6E;
+    --bg-dark: #0a0a0a;
+    --bg-panel: #141414;
+    --bg-sidebar: #111111;
+    --border-dark: #262626;
+    --text-primary: #fafafa;
+    --text-muted: #a1a1aa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* App Shell Layout (Sidebar + Main Area matching Laravel Dashboard) */
+.sp-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background-color: var(--bg-dark);
+}
+
+/* Sidebar */
+.sp-sidebar {
+    width: 255px;
+    flex-shrink: 0;
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid var(--border-dark);
+    display: flex;
+    flex-direction: column;
+    padding: 0.85rem 0.75rem;
+}
+
+.sp-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.65rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.sp-sidebar-brand:hover {
+    color: var(--soft-blue);
+}
+
+.sp-brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    background-color: var(--text-primary);
+    color: var(--bg-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.sp-sidebar-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 0.35rem 0.65rem;
+    margin-bottom: 0.25rem;
+}
+
+.sp-sidebar-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.sp-sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.5rem;
+    color: #d4d4d8;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.sp-sidebar-nav a i {
+    width: 18px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.sp-sidebar-nav a:hover {
+    background-color: #1f1f22;
+    color: var(--text-primary);
+}
+
+.sp-sidebar-nav a.active {
+    background-color: #262629;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.sp-sidebar-nav a.active i {
+    color: var(--soft-blue);
+}
+
+.sp-sidebar-footer {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.sp-user-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.5rem;
+    background-color: #1a1a1d;
+    color: var(--text-primary);
+    font-size: 0.82rem;
+}
+
+.sp-user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--midnight-navy);
+    color: var(--soft-blue);
+    border: 1px solid rgba(189, 240, 253, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}
+
+/* Main Content Area */
+.sp-main-wrapper {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-dark);
+}
+
+.sp-topbar {
+    height: 56px;
+    border-bottom: 1px solid var(--border-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+}
+
+.sp-topbar-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 500;
+}
+
+.sp-content {
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2rem 1.75rem 5rem;
+}
+
+/* Hero Banner (Matching Mijn afspraken & Dashboard #002941 with #BDF0FD circle) */
+.sp-hero-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+    background-color: var(--midnight-navy);
+    padding: 2rem 2.25rem;
+    color: #ffffff;
+    margin-bottom: 1.75rem;
+    border: 1px solid rgba(189, 240, 253, 0.14);
+}
+
+.sp-hero-banner::after {
+    content: '';
+    position: absolute;
+    top: -6rem;
+    right: -1rem;
+    width: 19rem;
+    height: 19rem;
+    border-radius: 50%;
+    border: 34px solid rgba(189, 240, 253, 0.1);
+    pointer-events: none;
+}
+
+.sp-hero-title {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin: 0 0 0.35rem;
+    color: #ffffff;
+}
+
+.sp-hero-subtitle {
+    font-size: 0.92rem;
+    color: var(--soft-blue);
+    margin: 0;
+}
+
+/* Dark Cards & Stat Blocks */
+.sp-panel {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-dark);
+    border-radius: 1rem;
+    padding: 1.35rem 1.5rem;
+}
+
+.stat-card {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-dark);
+    border-radius: 1rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.stat-card-header {
+    background-color: rgba(0, 41, 65, 0.75);
+    color: var(--soft-blue);
+    font-weight: 600;
+    font-size: 0.84rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid rgba(189, 240, 253, 0.16);
+}
+
+.stat-card-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.1rem 1rem;
+    min-height: 76px;
+    color: var(--text-primary);
+}
+
+/* Search Input & Buttons */
+.sp-search-group .input-group-text {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-dark);
+    border-right: none;
+    color: var(--soft-blue);
+}
+
+.sp-search-group .form-control {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-dark);
+    color: var(--text-primary);
+}
+
+.sp-search-group .form-control::placeholder {
+    color: var(--text-muted);
+}
+
+.sp-search-group .form-control:focus {
+    background-color: #18181b;
+    border-color: var(--soft-blue);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 2px rgba(189, 240, 253, 0.15);
+}
+
+.btn-soft-blue {
+    background-color: var(--soft-blue);
+    color: var(--midnight-navy);
+    border: 1px solid var(--soft-blue);
+    font-weight: 700;
+    border-radius: 0.6rem;
+}
+
+.btn-soft-blue:hover {
+    background-color: #a4e8fa;
+    color: var(--midnight-navy);
+}
+
+.btn-navy {
+    background-color: var(--midnight-navy);
+    color: #ffffff;
+    border: 1px solid rgba(189, 240, 253, 0.3);
+    font-weight: 600;
+    border-radius: 0.6rem;
+}
+
+.btn-navy:hover {
+    background-color: #003b5c;
+    color: #ffffff;
+}
+
+/* Dark Table */
+.sp-table-wrapper {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-dark);
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.sp-table {
+    width: 100%;
+    margin-bottom: 0;
+    color: var(--text-primary);
+    border-collapse: collapse;
+}
+
+.sp-table thead th {
+    background-color: var(--midnight-navy) !important;
+    color: var(--soft-blue) !important;
+    border-bottom: 1px solid rgba(189, 240, 253, 0.2) !important;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.95rem 1.15rem;
+    vertical-align: middle !important;
+    white-space: nowrap;
+}
+
+.sp-table tbody td {
+    background-color: var(--bg-panel) !important;
+    color: var(--text-primary) !important;
+    border-bottom: 1px solid var(--border-dark) !important;
+    padding: 1rem 1.15rem;
+    vertical-align: middle;
+}
+
+.sp-table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+.sp-table tbody tr:hover td {
+    background-color: #1b1b1f !important;
+}
+
+.text-muted-dark {
+    color: var(--text-muted) !important;
+}
+
+/* Status Badges */
+.status-badge {
+    min-width: 115px;
+    display: inline-block;
+    text-align: center;
+}
+
+.badge-ingepland,
+.badge-ok {
+    background-color: rgba(189, 240, 253, 0.15);
+    color: var(--soft-blue);
+    border: 1px solid rgba(189, 240, 253, 0.4);
+    font-weight: 600;
+}
+
+.badge-afgerond {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    font-weight: 600;
+}
+
+.badge-geannuleerd,
+.badge-alert {
+    background-color: rgba(253, 110, 110, 0.15);
+    color: var(--coral-orange);
+    border: 1px solid rgba(253, 110, 110, 0.45);
+    font-weight: 600;
+}
+
+.action-link {
+    color: var(--soft-blue);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.action-link:hover {
+    color: #ffffff;
+}
+
+.action-link-danger {
+    color: var(--coral-orange);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.action-link-danger:hover {
+    color: #ff9494;
+}
+
+/* Mobile Cards */
+.sp-mobile-card {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-dark);
+    border-radius: 1rem;
+    padding: 1.15rem;
+}
+
+.dossier-field-box {
+    border: 1px solid var(--border-dark);
+    border-radius: 0.55rem;
+    padding: 0.5rem 0.75rem;
+    background-color: #1a1a1e;
+    color: var(--text-primary);
+    text-align: center;
+    font-size: 0.88rem;
+}
+
+.dossier-field-alert {
+    border: 1px solid rgba(253, 110, 110, 0.5);
+    border-radius: 0.55rem;
+    padding: 0.5rem 0.75rem;
+    background-color: rgba(127, 29, 29, 0.35);
+    color: #fecaca;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+/* Unhappy State / Database Error Box (Matching DatabaseError component) */
+.unhappy-box {
+    border: 1px solid #991b1b;
+    background-color: rgba(69, 10, 10, 0.65);
+    color: #fecaca;
+    border-radius: 0.75rem;
+}
+
+.pagination-bar {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-dark);
+    color: var(--text-muted);
+    font-weight: 500;
+    border-radius: 0.75rem;
+}
+
+/* Mobile Hamburger & Slide Sidebar */
+.hamburger,
+.close-menu {
+    display: none;
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-dark);
+    border-radius: 6px;
+    padding: 0.35rem 0.65rem;
+    cursor: pointer;
+}
+
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    z-index: 1040;
+}
+
+@media (max-width: 991px) {
+    .hamburger,
+    .close-menu {
+        display: inline-block;
+    }
+
+    .sp-sidebar.navbar {
+        position: fixed !important;
+        top: 0;
+        left: -280px;
+        width: 260px;
+        height: 100vh;
+        z-index: 1050;
+        transition: left 0.25s ease;
+        overflow-y: auto;
+    }
+
+    .sp-sidebar.navbar.active {
+        left: 0;
+    }
+}

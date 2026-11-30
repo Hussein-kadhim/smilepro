@@ -1,14 +1,17 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     Bell,
-    BookOpen,
-    FolderGit2,
+    CalendarClock,
+    CalendarDays,
+    ClipboardList,
+    FileSpreadsheet,
+    FolderOpen,
     LayoutGrid,
     ShieldCheck,
     Star,
+    Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -21,6 +24,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as afspraken } from '@/routes/afspraken';
 import type { Auth, NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -28,6 +32,36 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Mijn afspraken',
+        href: afspraken(),
+        icon: CalendarDays,
+    },
+    {
+        title: 'Agendaoverzicht',
+        href: '/agenda',
+        icon: CalendarClock,
+    },
+    {
+        title: 'Planningsoverzicht',
+        href: '/planning',
+        icon: ClipboardList,
+    },
+    {
+        title: 'Dossieroverzicht',
+        href: '/dossier',
+        icon: FolderOpen,
+    },
+    {
+        title: 'Patiëntenoverzicht',
+        href: '/patienten',
+        icon: Users,
+    },
+    {
+        title: 'Facturenoverzicht',
+        href: '/facturen',
+        icon: FileSpreadsheet,
     },
 ];
 
@@ -39,19 +73,6 @@ const patientNavItems: NavItem[] = [
 
 const medewerkerNavItems: NavItem[] = [
     { title: 'Beoordelingen', href: '/beoordelingen', icon: Star },
-];
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
 ];
 
 export function AppSidebar() {
@@ -82,7 +103,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
