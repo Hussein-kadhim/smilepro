@@ -20,8 +20,9 @@ class MijnAfsprakenTest extends TestCase
 
         $this->withSession(['ingelogde_gebruiker' => ['id' => $patient->GebruikerId, 'rol' => 'Patient']])
             ->get(route('afspraken.index'))->assertOk()
-            ->assertInertia(fn ($page) => $page->component('afspraken/index')
-                ->has('afspraken', 1)->where('afspraken.0.Status', 'Bevestigd'));
+            ->assertSee('Mijn afspraken')
+            ->assertSee('Bevestigd')
+            ->assertDontSee('Andere afspraak');
     }
 
     public function test_patient_can_navigate_when_there_are_no_appointments(): void
@@ -32,7 +33,7 @@ class MijnAfsprakenTest extends TestCase
 
         $this->withSession(['ingelogde_gebruiker' => ['id' => $patient->GebruikerId, 'rol' => 'Patient']])
             ->get(route('afspraken.index'))->assertOk()
-            ->assertInertia(fn ($page) => $page->component('afspraken/index')->has('afspraken', 0));
+            ->assertSee('Er zijn geen afspraken beschikbaar.');
     }
 
     public function test_guest_is_redirected_to_login(): void
@@ -49,12 +50,12 @@ class MijnAfsprakenTest extends TestCase
             'password' => 'password',
         ])->assertRedirect(route('dashboard', absolute: false));
 
-        $this->get(route('dashboard'))->assertOk()->assertInertia(fn ($page) => $page
-            ->component('dashboard')->where('overzicht', null)
-            ->has('recenteAfspraken', 1)->where('recenteAfspraken.0.Status', 'Geaccepteerd'));
+        $this->get(route('dashboard'))->assertOk()
+            ->assertSee('Dashboard')
+            ->assertSee('Geaccepteerd');
 
         $this->get(route('afspraken.index'))->assertOk()
-            ->assertInertia(fn ($page) => $page->component('afspraken/index')
-                ->has('afspraken', 1)->where('afspraken.0.Status', 'Geaccepteerd'));
+            ->assertSee('Mijn afspraken')
+            ->assertSee('Geaccepteerd');
     }
 }

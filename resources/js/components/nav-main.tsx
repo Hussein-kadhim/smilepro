@@ -9,6 +9,34 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
 
+const bladePaths = [
+    '/dashboard',
+    '/mijn-afspraken',
+    '/agenda',
+    '/planning',
+    '/dossier',
+    '/patienten',
+    '/facturen',
+];
+
+function toHref(href: NavItem['href']): string {
+    if (typeof href === 'string') {
+        return href;
+    }
+
+    if (href && typeof href === 'object' && 'url' in href) {
+        return String(href.url);
+    }
+
+    return String(href);
+}
+
+function isBladeHref(href: string): boolean {
+    const path = href.split('?')[0];
+
+    return bladePaths.includes(path);
+}
+
 export function NavMain({ items }: { items: NavItem[] }) {
     const { isCurrentUrl } = useCurrentUrl();
 
@@ -17,18 +45,18 @@ export function NavMain({ items }: { items: NavItem[] }) {
             <SidebarGroupLabel>Platform</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
-                    const hrefString = typeof item.href === 'string' ? item.href : undefined;
-                    const isBladeRoute = hrefString !== undefined && ['/agenda', '/dossier', '/patienten', '/facturen', '/planning'].includes(hrefString);
+                    const href = toHref(item.href);
+                    const bladeRoute = isBladeHref(href);
 
                     return (
                         <SidebarMenuItem key={item.title}>
                             <SidebarMenuButton
                                 asChild
-                                isActive={isCurrentUrl(item.href)}
+                                isActive={isCurrentUrl(href)}
                                 tooltip={{ children: item.title }}
                             >
-                                {isBladeRoute ? (
-                                    <a href={hrefString}>
+                                {bladeRoute ? (
+                                    <a href={href}>
                                         {item.icon && <item.icon />}
                                         <span>{item.title}</span>
                                     </a>
