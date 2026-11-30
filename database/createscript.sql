@@ -445,3 +445,58 @@ BEGIN
     ORDER BY bs.Datum ASC, bs.Starttijd ASC;
 END$$
 DELIMITER ;
+
+/*
+  Auteur       : KadhimH
+  Datum        : 2026-11-30
+  Beschrijving : Stored Procedure voor het ophalen van het Dossieroverzicht
+                 inclusief patiëntgegevens en de meest recente behandeling
+                 en behandelaar.
+*/
+DROP PROCEDURE IF EXISTS sp_GetDossierOverzicht;
+DELIMITER $$
+CREATE PROCEDURE sp_GetDossierOverzicht()
+BEGIN
+    SELECT
+        md.Id
+        ,md.PatientId
+        ,md.Allergieen
+        ,md.Medicatie
+        ,md.Tandstatus
+        ,md.ParodontaleStatus
+        ,md.Behandelplan
+        ,md.MedischeNotities
+        ,p.Patientnummer
+        ,p.Voornaam AS PatientVoornaam
+        ,p.Achternaam AS PatientAchternaam
+        ,p.Geboortedatum AS PatientGeboortedatum
+        ,(
+            SELECT b.Naam
+            FROM Afspraak AS a
+            INNER JOIN Behandeling AS b ON a.BehandelingId = b.Id
+            WHERE a.PatientId = p.Id AND a.IsActief = 1
+            ORDER BY a.Datum DESC, a.Starttijd DESC
+            LIMIT 1
+        ) AS LaatsteBehandeling
+        ,(
+            SELECT a.Datum
+            FROM Afspraak AS a
+            WHERE a.PatientId = p.Id AND a.IsActief = 1
+            ORDER BY a.Datum DESC, a.Starttijd DESC
+            LIMIT 1
+        ) AS LaatsteBehandelingDatum
+        ,(
+            SELECT CONCAT(g.Voornaam, ' ', g.Achternaam)
+            FROM Afspraak AS a
+            INNER JOIN Medewerker AS m ON a.MedewerkerId = m.Id
+            INNER JOIN Gebruiker AS g ON m.GebruikerId = g.Id
+            WHERE a.PatientId = p.Id AND a.IsActief = 1
+            ORDER BY a.Datum DESC, a.Starttijd DESC
+            LIMIT 1
+        ) AS BehandelaarNaam
+    FROM MedischDossier AS md
+    INNER JOIN Patient AS p ON md.PatientId = p.Id
+    WHERE md.IsActief = 1
+    ORDER BY p.Patientnummer ASC;
+END$$
+DELIMITER ;

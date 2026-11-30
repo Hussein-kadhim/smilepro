@@ -30,12 +30,12 @@
                 </button>
 
                 <ul class="navbar-links list-unstyled d-flex align-items-center gap-2 gap-xl-3 mb-0 mx-auto">
-                    <li><a href="{{ url('/') }}">Home</a></li>
+                    <li><a href="{{ route('home') }}">Home</a></li>
                     <li><a href="{{ route('agenda.index') }}" class="active">Agendaoverzicht</a></li>
-                    <li><a href="#">Dossieroverzicht</a></li>
-                    <li><a href="{{ url('/patienten') }}">Patiënten</a></li>
-                    <li><a href="#">Behandelingen</a></li>
-                    <li><a href="#">Facturen</a></li>
+                    <li><a href="{{ route('dossier.index') }}">Dossieroverzicht</a></li>
+                    <li><a href="{{ route('patient.index') }}">Patiënten</a></li>
+                    <li><a href="{{ route('behandeling.index') }}">Behandelingen</a></li>
+                    <li><a href="{{ route('factuur.index') }}">Facturen</a></li>
                 </ul>
 
                 <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 mt-3 mt-lg-0">
