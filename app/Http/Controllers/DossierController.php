@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DossierModel;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Throwable;
+
+class DossierController extends Controller
+{
+    public function __construct(
+        protected DossierModel $dossierModel
+    ) {}
+
+    /**
+     * Toon het dossieroverzicht met medische gegevens en behandelhistorie.
+     */
+    public function index(Request $request): View
+    {
+        $zoekterm = trim((string) $request->query('zoekterm', ''));
+        $dossiers = collect();
+        $foutmelding = null;
+
+        try {
+            $dossiers = $this->dossierModel->getDossierOverzicht();
+
+            if ($zoekterm !== '') {
+                $term = mb_strtolower($zoekterm);
+                $dossiers = $dossiers->filter(function ($item) use ($term) {
+                    $zoekbaar = mb_strtolower(implode(' ', [
+                        $item->PatientVoornaam,
+                        $item->PatientAchternaam,
+                        $item->Patientnummer,
+                        $item->Allergieen,
+                        $item->Medicatie,
+                        $item->Tandstatus,
+                        $item->Behandelplan,
+                        $item->LaatsteBehandeling,
+                        $item->BehandelaarNaam,
+                    ]));
+
+                    return str_contains($zoekbaar, $term);
+                })->values();
+            }
+        } catch (Throwable $e) {
+            $foutmelding = 'De dossiergegevens zijn momenteel niet beschikbaar of tijdelijk niet bereikbaar. Probeer het later opnieuw.';
+        }
+
+        $actieveDossiers = $dossiers->count();
+        $medischeAlerts = $dossiers->filter(function ($item) {
+            $allergie = mb_strtolower(trim((string) ($item->Allergieen ?? '')));
+
+            return $allergie !== '' && ! in_array($allergie, ['geen', 'geen bekend', 'geen allergieën', '-'], true);
+        })->count();
+
+        return view('dossier.dossier_overzicht', [
+            'title' => 'Dossieroverzicht',
+            'dossiers' => $dossiers,
+            'zoekterm' => $zoekterm,
+            'foutmelding' => $foutmelding,
+            'actieveDossiers' => $actieveDossiers,
+            'medischeAlerts' => $medischeAlerts,
+        ]);
+    }
+}
