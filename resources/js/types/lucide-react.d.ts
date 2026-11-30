@@ -15,6 +15,7 @@ declare module 'lucide-react' {
     export const ArrowRight: LucideIcon;
     export const ArrowUpRight: LucideIcon;
     export const Bell: LucideIcon;
+    export const BellOff: LucideIcon;
     export const BookOpen: LucideIcon;
     export const Calendar: LucideIcon;
     export const CalendarClock: LucideIcon;
@@ -55,6 +56,7 @@ declare module 'lucide-react' {
     export const Mail: LucideIcon;
     export const Menu: LucideIcon;
     export const MessageSquare: LucideIcon;
+    export const MessageSquareOff: LucideIcon;
     export const Minus: LucideIcon;
     export const Monitor: LucideIcon;
     export const Moon: LucideIcon;

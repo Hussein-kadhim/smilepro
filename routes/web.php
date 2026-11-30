@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DossierController;
 use App\Http\Controllers\FactuurController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MeldingEnTipController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\PrivacyController;
@@ -58,6 +59,12 @@ Route::middleware(['auth', 'verified', 'rol:Patient'])->group(function () {
 // #1771 Beoordelingen en feedback (praktijkmedewerkers)
 Route::middleware(['auth', 'verified', 'rol:'.implode(',', User::MEDEWERKER_ROLLEN)])->group(function () {
     Route::get('beoordelingen', [BeoordelingController::class, 'index'])->name('beoordelingen.index');
+});
+
+// #1762 Meldingen, behandeling en tips (patiënt)
+Route::middleware(['auth', 'verified', 'rol:Patient'])->group(function () {
+    Route::get('meldingen', [MeldingEnTipController::class, 'index'])->name('meldingen.index');
+    Route::post('meldingen/{melding}/gelezen', [MeldingEnTipController::class, 'markeerGelezen'])->name('meldingen.gelezen');
 });
 
 require __DIR__.'/settings.php';

@@ -1,120 +1,14 @@
-<!DOCTYPE html>
-<html lang="nl" class="dark">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'Dossieroverzicht' }} - SmilePro</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <!-- Specifieke CSS voor Dossieroverzicht -->
-    <link rel="stylesheet" href="{{ asset('css/dossier_overzicht.css') }}">
-</head>
-<body>
-    <div class="overlay"></div>
+@extends('layouts.smilepro', [
+    'title' => $title ?? 'Dossieroverzicht',
+    'breadcrumb' => 'Dossieroverzicht',
+    'active' => 'dossier',
+    'defaultNaam' => 'Dr. Peter Jansen',
+    'defaultRol' => 'Tandarts',
+    'stylesheet' => 'css/dossier_overzicht.css',
+])
 
-    <div class="sp-shell">
-        <!-- Linker Zijbalk (exact hetzelfde als Dashboard & Mijn afspraken) -->
-        <aside class="sp-sidebar navbar">
-            <div class="d-flex align-items-center justify-content-between w-100 mb-2">
-                <a href="{{ route('home') }}" class="sp-sidebar-brand mb-0">
-                    <span class="sp-brand-icon"><i class="fa-solid fa-tooth"></i></span>
-                    <span>SmilePro</span>
-                </a>
-                <button type="button" class="close-menu" aria-label="Menu sluiten">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="sp-sidebar-label">Platform</div>
-
-            <ul class="sp-sidebar-nav w-100">
-                <li>
-                    <a href="{{ route('dashboard') }}">
-                        <i class="fa-solid fa-border-all"></i>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('afspraken.index') }}">
-                        <i class="fa-regular fa-calendar"></i>
-                        <span>Mijn afspraken</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('agenda.index') }}">
-                        <i class="fa-solid fa-calendar-check"></i>
-                        <span>Agendaoverzicht</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('planning.index') }}">
-                        <i class="fa-solid fa-clipboard-list"></i>
-                        <span>Planningsoverzicht</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('dossier.index') }}" class="active">
-                        <i class="fa-regular fa-folder-open"></i>
-                        <span>Dossieroverzicht</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('patient.index') }}">
-                        <i class="fa-solid fa-users"></i>
-                        <span>Patiëntenoverzicht</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('factuur.index') }}">
-                        <i class="fa-solid fa-file-invoice-dollar"></i>
-                        <span>Facturenoverzicht</span>
-                    </a>
-                </li>
-            </ul>
-
-            <div class="sp-sidebar-footer w-100">
-                @php
-                    $ingelogd = session('ingelogde_gebruiker');
-                    $user = auth()->user();
-                    $naam = $user->name ?? ($ingelogd['naam'] ?? 'Dr. Peter Jansen');
-                    $rol = $ingelogd['rol'] ?? 'Tandarts';
-                    $initialen = collect(explode(' ', $naam))->map(fn($w) => mb_substr($w, 0, 1))->take(2)->implode('');
-                @endphp
-                <div class="sp-user-badge">
-                    <span class="sp-user-avatar">{{ $initialen }}</span>
-                    <div class="text-truncate">
-                        <div class="fw-semibold text-truncate">{{ $naam }}</div>
-                        <div class="text-muted-dark" style="font-size: 0.72rem;">{{ $rol }}</div>
-                    </div>
-                </div>
-                <a href="{{ route('practice.login') }}" class="btn btn-navy btn-sm w-100 text-start px-3 py-2">
-                    <i class="fa-solid fa-right-to-bracket me-2"></i> Wissel rol / Inloggen
-                </a>
-            </div>
-        </aside>
-
-        <!-- Rechter Hoofdscherm -->
-        <div class="sp-main-wrapper">
-            <!-- Bovenste balk met Breadcrumb -->
-            <header class="sp-topbar">
-                <div class="sp-topbar-breadcrumb">
-                    <button type="button" class="hamburger me-2" aria-label="Menu openen">&#9776;</button>
-                    <i class="fa-solid fa-table-columns text-muted-dark"></i>
-                    <span>Dossieroverzicht</span>
-                </div>
-                <div>
-                    <a href="{{ route('home') }}" class="btn btn-sm btn-navy px-3">
-                        Homepage <i class="fa-solid fa-arrow-up-right-from-square ms-1 small"></i>
-                    </a>
-                </div>
-            </header>
-
-            <!-- Main Content -->
-            <main class="sp-content">
-                <!-- Hero Banner in #002941 en #BDF0FD (zoals Mijn afspraken & Dashboard) -->
-                <section class="sp-hero-banner">
+@section('content')
+<section class="sp-hero-banner">
                     <h1 class="sp-hero-title">Dossieroverzicht</h1>
                     <p class="sp-hero-subtitle">Beheer en bekijk medische dossiers en behandelhistorie van patiënten.</p>
                 </section>
@@ -328,34 +222,11 @@
                         1 tot <span id="zichtbareCount">{{ $dossiers->count() }}</span> van {{ $dossiers->count() }} dossiers
                     </div>
                 @endif
-            </main>
-        </div>
-    </div>
+@endsection
 
-    <x-database-demo />
-
-    <script>
-        const hamburger = document.querySelector(".hamburger");
-        const navMenu = document.querySelector(".navbar");
-        const closeBtn = document.querySelector(".close-menu");
-        const overlay = document.querySelector(".overlay");
-
-        function openMenu() {
-            navMenu.classList.add("active");
-            overlay.style.display = "block";
-        }
-
-        function closeMenu() {
-            navMenu.classList.remove("active");
-            overlay.style.display = "none";
-        }
-
-        hamburger.addEventListener("click", openMenu);
-        closeBtn.addEventListener("click", closeMenu);
-        overlay.addEventListener("click", closeMenu);
-
-        // Live filteren van dossiers tijdens het typen (zonder pagina-glitch)
-        const zoekInput = document.getElementById("zoekInput");
+@push('scripts')
+<script>
+    const zoekInput = document.getElementById("zoekInput");
         const tableWrapper = document.getElementById("dossierTableWrapper");
         const cardsContainer = document.getElementById("dossierCardsContainer");
         const paginationBar = document.getElementById("dossierPaginationBar");
@@ -401,6 +272,5 @@
                 }
             });
         }
-    </script>
-</body>
-</html>
+</script>
+@endpush
