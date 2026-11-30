@@ -1,5 +1,12 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    Bell,
+    BookOpen,
+    FolderGit2,
+    LayoutGrid,
+    ShieldCheck,
+    Star,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -14,7 +21,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import type { Auth, NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
@@ -22,6 +29,16 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
+];
+
+// Menu-items per rol (communicatie en privacy, Sprint 1).
+const patientNavItems: NavItem[] = [
+    { title: 'Meldingen en tips', href: '/meldingen', icon: Bell },
+    { title: 'Privacy en rechten', href: '/privacy', icon: ShieldCheck },
+];
+
+const medewerkerNavItems: NavItem[] = [
+    { title: 'Beoordelingen', href: '/beoordelingen', icon: Star },
 ];
 
 const footerNavItems: NavItem[] = [
@@ -38,6 +55,14 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage<{ auth: Auth }>().props;
+    const rol = auth?.user?.rol;
+    const items = [
+        ...mainNavItems,
+        ...(rol === 'Patient' ? patientNavItems : []),
+        ...(rol && rol !== 'Patient' ? medewerkerNavItems : []),
+    ];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -53,7 +78,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={items} />
             </SidebarContent>
 
             <SidebarFooter>
