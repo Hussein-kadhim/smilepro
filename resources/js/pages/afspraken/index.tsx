@@ -9,13 +9,14 @@ export default function Afspraken({ afspraken, databasefout }: { afspraken: Appo
     return (
         <>
             <Head title="Mijn afspraken" />
-            <main className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-8">
-                <header>
-                    <h1 className="text-3xl font-semibold tracking-tight">Mijn afspraken</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">Bekijk je behandelingen, tijden en bevestigingsstatus.</p>
+            <main className="mx-auto w-full max-w-7xl space-y-8 p-4 pb-24 md:p-8 md:pb-24">
+                <header className="relative isolate space-y-2.5 overflow-hidden rounded-2xl bg-[#002941] px-6 py-8 text-white md:px-10 md:py-10">
+                    <div aria-hidden="true" className="pointer-events-none absolute -top-24 right-0 -z-10 size-80 rounded-full border-[36px] border-[#bdf0fd]/10" />
+                    <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Mijn afspraken</h1>
+                    <p className="text-sm text-[#bdf0fd]">Bekijk je behandelingen, tijden en bevestigingsstatus.</p>
                 </header>
-                <Card>
-                    <CardHeader><CardTitle>Afsprakenoverzicht</CardTitle></CardHeader>
+                <Card className="gap-5 rounded-2xl">
+                    <CardHeader><CardTitle className="text-lg">Afsprakenoverzicht</CardTitle></CardHeader>
                     <CardContent>
                         {databasefout ? (
                             <DatabaseError>Afspraken konden momenteel niet worden opgehaald.</DatabaseError>
