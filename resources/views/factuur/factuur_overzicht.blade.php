@@ -157,6 +157,19 @@
                     </div>
                 </form>
 
+                @if(!empty($actiefout))
+                    <div class="unhappy-box p-3 mb-3" role="alert">
+                        <div class="fw-bold mb-1">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i> Actie mislukt:
+                        </div>
+                        <p class="mb-0">{{ $actiefout }}</p>
+                    </div>
+                @endif
+
+                @if(!empty($actiesucces))
+                    <div class="alert alert-success mb-3" role="status">{{ $actiesucces }}</div>
+                @endif
+
                 @if(!empty($foutmelding))
                     <div class="unhappy-box p-3 mt-3" role="alert">
                         <div class="fw-bold mb-1">
@@ -203,7 +216,7 @@
                                             </span>
                                         </td>
                                         <td class="text-center">
-                                            <a href="#download-{{ $factuur->Id }}" class="action-link" title="Download factuur {{ $factuur->Factuurnummer }}">
+                                            <a href="{{ route('factuur.download', $factuur->Id) }}" class="action-link" title="Download factuur {{ $factuur->Factuurnummer }}">
                                                 <i class="fa-solid fa-download me-1"></i> Download
                                             </a>
                                         </td>
@@ -225,7 +238,7 @@
                                             {{ $factuur->Status }}
                                         </span>
                                     </div>
-                                    <a href="#download-{{ $factuur->Id }}" class="action-link">Download</a>
+                                    <a href="{{ route('factuur.download', $factuur->Id) }}" class="action-link">Download</a>
                                 </div>
                             </div>
                         @endforeach
