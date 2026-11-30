@@ -27,4 +27,23 @@ class ExampleTest extends TestCase
         $this->actingAs($user)->get(route('home'))->assertOk()
             ->assertSee('Welkom bij SmilePro')->assertSee('Mijn omgeving')->assertSee(route('dashboard'));
     }
+
+    public function test_local_homepage_demo_can_show_both_scenarios(): void
+    {
+        $this->app->instance('env', 'local');
+
+        $this->get(route('home', ['demo' => 'happy']))->assertOk()
+            ->assertSee('Toon unhappy')
+            ->assertSee('<h3>Controle</h3>', escape: false)->assertDontSee('momenteel niet beschikbaar');
+
+        $this->get(route('home', ['demo' => 'unhappy']))->assertOk()
+            ->assertSee('momenteel niet beschikbaar')->assertSee(route('login'))
+            ->assertDontSee('<h3>Controle</h3>', escape: false);
+    }
+
+    public function test_homepage_demo_is_ignored_outside_local_environment(): void
+    {
+        $this->get(route('home', ['demo' => 'unhappy']))->assertOk()
+            ->assertSee('<h3>Controle</h3>', escape: false)->assertDontSee('Toon unhappy');
+    }
 }

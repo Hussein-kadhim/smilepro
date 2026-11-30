@@ -29,9 +29,20 @@
         .card h3 { margin: 0; }
         .card p { flex: 1; }
         footer { padding-block: 1.25rem; border-top: 1px solid #cbdde5; }
+        .demo { position: fixed; right: 1rem; bottom: 1rem; z-index: 1; }
+        .demo summary { cursor: pointer; background: var(--navy); color: white; border-radius: .6rem; padding: .65rem 1rem; font-weight: 700; }
+        .demo-panel { position: absolute; right: 0; bottom: calc(100% + .5rem); width: min(17rem, calc(100vw - 2rem)); border: 1px solid #cbdde5; border-radius: .75rem; padding: .8rem; background: white; box-shadow: 0 .4rem 1.2rem #00294125; }
+        .demo-panel p { margin: 0 0 .5rem; }
+        .demo-panel a { display: block; padding: .5rem; border-radius: .35rem; }
+        .demo-panel a[aria-current="true"] { background: var(--blue); font-weight: 700; }
+        .demo-notice { border: 1px solid #cbdde5; border-left: .3rem solid var(--coral); border-radius: .6rem; background: white; padding: 1rem; }
     </style>
 </head>
 <body>
+    @php
+        $demoBeschikbaar = app()->environment('local');
+        $toonUnhappy = $demoBeschikbaar && request()->query('demo') === 'unhappy';
+    @endphp
     <header>
         <div class="wrap bar">
             <a class="brand" href="{{ route('home') }}">Smile<span>Pro</span></a>
@@ -56,6 +67,9 @@
         </section>
         <section class="wrap modules" id="mondzorg" aria-labelledby="modules-title">
             <h2 id="modules-title">Onze mondzorg</h2>
+            @if ($toonUnhappy)
+                <p class="demo-notice" role="status">De informatie over onze behandelingen is momenteel niet beschikbaar.</p>
+            @else
             <div class="grid">
                 <article class="card">
                     <h3>Controle</h3>
@@ -70,8 +84,19 @@
                     <p>Als er iets aan je gebit moet gebeuren, bespreekt de tandarts welke behandeling bij je past.</p>
                 </article>
             </div>
+            @endif
         </section>
     </main>
     <footer><div class="wrap">SmilePro · Mondzorgportaal</div></footer>
+    @if ($demoBeschikbaar)
+        <details class="demo">
+            <summary>Demo scenario</summary>
+            <div class="demo-panel">
+                <p>Lopend scenario: <strong>{{ $toonUnhappy ? 'Unhappy' : 'Happy' }}</strong></p>
+                <a href="{{ route('home', ['demo' => 'happy']) }}#mondzorg" @if (! $toonUnhappy) aria-current="true" @endif>Toon happy</a>
+                <a href="{{ route('home', ['demo' => 'unhappy']) }}#mondzorg" @if ($toonUnhappy) aria-current="true" @endif>Toon unhappy</a>
+            </div>
+        </details>
+    @endif
 </body>
 </html>
