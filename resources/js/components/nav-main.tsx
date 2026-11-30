@@ -17,7 +17,8 @@ export function NavMain({ items }: { items: NavItem[] }) {
             <SidebarGroupLabel>Platform</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
-                    const isBladeRoute = typeof item.href === 'string' && ['/agenda', '/dossier', '/patienten', '/facturen', '/planning'].includes(item.href);
+                    const hrefString = typeof item.href === 'string' ? item.href : undefined;
+                    const isBladeRoute = hrefString !== undefined && ['/agenda', '/dossier', '/patienten', '/facturen', '/planning'].includes(hrefString);
 
                     return (
                         <SidebarMenuItem key={item.title}>
@@ -27,7 +28,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                                 tooltip={{ children: item.title }}
                             >
                                 {isBladeRoute ? (
-                                    <a href={item.href}>
+                                    <a href={hrefString}>
                                         {item.icon && <item.icon />}
                                         <span>{item.title}</span>
                                     </a>
