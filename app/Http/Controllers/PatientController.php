@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PatientModel;
 use App\Support\DatabaseScenario;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
@@ -39,13 +40,15 @@ class PatientController extends Controller
             'patienten' => $patienten,
             'zoekterm' => $zoekterm,
             'foutmelding' => $foutmelding,
+            'actiefout' => session('actiefout'),
         ]);
     }
 
     /**
      * Toon de basisgegevens van één patiënt.
+     * Zonder communicatietoestemming wordt openen geweigerd.
      */
-    public function show(Request $request, int $id): View
+    public function show(Request $request, int $id): View|RedirectResponse
     {
         $patient = null;
         $foutmelding = null;
@@ -55,7 +58,15 @@ class PatientController extends Controller
             $patient = $this->patientModel->getPatientById($id);
 
             if ($patient === null) {
-                $foutmelding = 'Deze patiënt is niet gevonden of niet beschikbaar.';
+                return redirect()
+                    ->route('patient.index')
+                    ->with('actiefout', 'Deze patiënt is niet gevonden of niet beschikbaar.');
+            }
+
+            if (! $this->patientModel->heeftCommunicatieToestemming($id)) {
+                return redirect()
+                    ->route('patient.index')
+                    ->with('actiefout', 'Openen mislukt: patiënt '.$patient->Voornaam.' '.$patient->Achternaam.' ('.$patient->Patientnummer.') heeft geen toestemming voor communicatie. Vraag eerst AVG-toestemming aan.');
             }
         } catch (Throwable $e) {
             $foutmelding = 'Er kan momenteel geen verbinding worden gemaakt met de patiëntgegevens. Probeer het later opnieuw.';

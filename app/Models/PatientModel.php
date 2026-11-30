@@ -114,4 +114,16 @@ class PatientModel extends Model
             ->where('IsActief', 1)
             ->first();
     }
+
+    /**
+     * Controleer of de patiënt actieve toestemming voor communicatie heeft.
+     */
+    public function heeftCommunicatieToestemming(int $patientId): bool
+    {
+        return DB::table('AvgToestemming')
+            ->where('PatientId', $patientId)
+            ->where('IsActief', 1)
+            ->where('ToestemmingCommunicatie', 1)
+            ->exists();
+    }
 }
