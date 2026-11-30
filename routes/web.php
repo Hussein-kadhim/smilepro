@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AfsprakenController;
+use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BeoordelingController;
 use App\Http\Controllers\DashboardController;
