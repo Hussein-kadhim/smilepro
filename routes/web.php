@@ -25,6 +25,7 @@ Route::get('/dossieroverzicht', [DossierController::class, 'index']);
 Route::get('/patienten', [PatientController::class, 'index'])->name('patient.index');
 Route::get('/patient', [PatientController::class, 'index']);
 Route::get('/patientenoverzicht', [PatientController::class, 'index']);
+Route::get('/patienten/{id}', [PatientController::class, 'show'])->whereNumber('id')->name('patient.show');
 
 // Behandelingen & Facturen (routes in navbar)
 Route::get('/behandelingen', [AgendaController::class, 'index'])->name('behandeling.index');

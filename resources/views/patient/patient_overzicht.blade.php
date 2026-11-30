@@ -177,7 +177,7 @@
                                         <td>{{ $patient->Voornaam }} {{ $patient->Achternaam }}</td>
                                         <td>{{ \Carbon\Carbon::parse($patient->Geboortedatum)->format('d-m-Y') }}</td>
                                         <td class="text-center">
-                                            <a href="{{ route('dossier.index', ['zoekterm' => $patient->Patientnummer]) }}" class="action-link">Openen</a>
+                                            <a href="{{ route('patient.show', $patient->Id) }}" class="action-link">Openen</a>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -194,7 +194,7 @@
                                     <p class="text-muted-dark small mb-1">Nr: {{ $patient->Patientnummer }}</p>
                                     <p class="text-muted-dark small mb-0">Geb: {{ \Carbon\Carbon::parse($patient->Geboortedatum)->format('d-m-Y') }}</p>
                                 </div>
-                                <a href="{{ route('dossier.index', ['zoekterm' => $patient->Patientnummer]) }}" class="action-link">Openen</a>
+                                <a href="{{ route('patient.show', $patient->Id) }}" class="action-link">Openen</a>
                             </div>
                         @endforeach
                     </div>
