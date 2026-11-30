@@ -84,4 +84,39 @@ class PlanningModel extends Model
             return str_contains($zoekbaar, $term);
         })->values();
     }
+
+    /**
+     * Haal één actieve afspraak op met patiënt- en behandelgegevens.
+     */
+    public function getAfspraakById(int $id): ?object
+    {
+        return DB::table('Afspraak as a')
+            ->join('Patient as p', 'a.PatientId', '=', 'p.Id')
+            ->join('Behandeling as b', 'a.BehandelingId', '=', 'b.Id')
+            ->select(
+                'a.Id',
+                'a.Datum',
+                'a.Starttijd',
+                'a.Status',
+                'p.Patientnummer',
+                'p.Voornaam as PatientVoornaam',
+                'p.Achternaam as PatientAchternaam',
+                'b.Naam as BehandelingNaam'
+            )
+            ->where('a.Id', $id)
+            ->where('a.IsActief', 1)
+            ->first();
+    }
+
+    /**
+     * Bevestig een geplande afspraak.
+     */
+    public function bevestigAfspraak(int $id): bool
+    {
+        return DB::table('Afspraak')
+            ->where('Id', $id)
+            ->where('IsActief', 1)
+            ->where('Status', 'Gepland')
+            ->update(['Status' => 'Geaccepteerd']) > 0;
+    }
 }

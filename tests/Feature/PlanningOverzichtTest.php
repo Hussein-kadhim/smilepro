@@ -42,4 +42,29 @@ class PlanningOverzichtTest extends TestCase
         $response->assertSee('Foutmelding');
         $response->assertSee('De planningsgegevens zijn momenteel niet beschikbaar of tijdelijk niet bereikbaar.');
     }
+
+    public function test_happy_path_geplande_afspraak_bevestigen(): void
+    {
+        $this->seed(SmileProSeeder::class);
+
+        $response = $this->post('/planning/2/bevestigen');
+
+        $response->assertRedirect(route('planning.index'));
+        $response->assertSessionHas('actiesucces');
+        $this->assertDatabaseHas('Afspraak', ['Id' => 2, 'Status' => 'Geaccepteerd']);
+    }
+
+    public function test_unhappy_path_afgeronde_afspraak_bevestigen_mislukt(): void
+    {
+        $this->seed(SmileProSeeder::class);
+
+        $response = $this->post('/planning/3/bevestigen');
+
+        $response->assertRedirect(route('planning.index'));
+        $response->assertSessionHas('actiefout');
+
+        $this->followRedirects($response)
+            ->assertSee('Actie mislukt')
+            ->assertSee('al afgerond');
+    }
 }
