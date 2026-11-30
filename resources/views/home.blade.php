@@ -22,13 +22,12 @@
         .hero p { max-width: 36rem; }
         .actions { margin-top: 1.75rem; }
         .button { border: 1px solid var(--navy); border-radius: .55rem; padding: .7rem 1rem; font-weight: 700; text-decoration: none; }
-        .primary { background: var(--coral); border-color: transparent; }
+        .primary { background: var(--coral); border-color: transparent; color: var(--navy); }
         .modules { padding-block: 2.75rem 4rem; }
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
         .card { display: flex; flex-direction: column; background: white; border: 1px solid #cbdde5; border-radius: .9rem; padding: 1.4rem; }
         .card h3 { margin: 0; }
         .card p { flex: 1; }
-        .card a { font-weight: 700; }
         footer { padding-block: 1.25rem; border-top: 1px solid #cbdde5; }
     </style>
 </head>
@@ -37,47 +36,39 @@
         <div class="wrap bar">
             <a class="brand" href="{{ route('home') }}">Smile<span>Pro</span></a>
             <nav aria-label="Hoofdnavigatie">
-                <a href="{{ route('afspraken.index') }}">Mijn afspraken</a>
-                <a href="{{ route('dashboard') }}">Dashboard</a>
-                @auth
-                    <a href="{{ route('profile.edit') }}">Mijn profiel</a>
-                @endauth
+                @if (auth()->check() || session()->has('ingelogde_gebruiker'))
+                    <a class="button primary" href="{{ route('dashboard') }}">Mijn omgeving</a>
+                @else
+                    <a class="button primary" href="{{ route('login') }}">Inloggen</a>
+                @endif
             </nav>
         </div>
     </header>
     <main>
         <section class="hero" aria-labelledby="home-title">
             <div class="wrap">
-                @php($naam = auth()->user()?->name ?? session('ingelogde_gebruiker.naam'))
-                <p>{{ filled($naam) ? "Welkom, {$naam}." : 'Je profielgegevens zijn niet beschikbaar.' }}</p>
-                <h1 id="home-title">Jouw mondzorg, op één plek</h1>
-                <p>Bekijk je afspraken, controleer of ze bevestigd zijn en beheer je SmilePro-account.</p>
+                <h1 id="home-title">Welkom bij SmilePro</h1>
+                <p>Van een regelmatige controle tot een behandeling: bij SmilePro zorgen we samen voor een gezond gebit.</p>
                 <div class="actions">
-                    <a class="button primary" href="{{ route('afspraken.index') }}">Bekijk mijn afspraken</a>
-                    <a class="button" href="{{ route('dashboard') }}">Open dashboard</a>
+                    <a class="button primary" href="#mondzorg">Ontdek onze mondzorg</a>
                 </div>
             </div>
         </section>
-        <section class="wrap modules" aria-labelledby="modules-title">
-            <h2 id="modules-title">Jouw portaal</h2>
+        <section class="wrap modules" id="mondzorg" aria-labelledby="modules-title">
+            <h2 id="modules-title">Onze mondzorg</h2>
             <div class="grid">
                 <article class="card">
-                    <h3>Mijn afspraken</h3>
-                    <p>Bekijk de datum, tijd, behandeling en status van je eigen afspraken.</p>
-                    <a href="{{ route('afspraken.index') }}">Naar mijn afspraken</a>
+                    <h3>Controle</h3>
+                    <p>De tandarts controleert je gebit en tandvlees. Zo kun je eventuele problemen vroeg aanpakken.</p>
                 </article>
                 <article class="card">
-                    <h3>Dashboard</h3>
-                    <p>Bekijk je portaaloverzicht. Praktijkmanagers zien hier ook de praktijkcijfers.</p>
-                    <a href="{{ route('dashboard') }}">Naar het dashboard</a>
+                    <h3>Mondhygiëne</h3>
+                    <p>De mondhygiënist helpt je met gebitsreiniging en advies voor de dagelijkse verzorging van je gebit.</p>
                 </article>
-                @auth
-                    <article class="card">
-                        <h3>Mijn profiel</h3>
-                        <p>Beheer je naam, e-mailadres en accountinstellingen.</p>
-                        <a href="{{ route('profile.edit') }}">Naar mijn profiel</a>
-                    </article>
-                @endauth
+                <article class="card">
+                    <h3>Behandelingen</h3>
+                    <p>Als er iets aan je gebit moet gebeuren, bespreekt de tandarts welke behandeling bij je past.</p>
+                </article>
             </div>
         </section>
     </main>

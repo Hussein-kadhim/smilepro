@@ -9,9 +9,7 @@ use App\Http\Controllers\PatientController;
 use Illuminate\Support\Facades\Route;
 
 // Home
-Route::get('/', fn () => auth()->check() || session()->has('ingelogde_gebruiker')
-    ? view('home')
-    : redirect()->route('login'))->name('home');
+Route::view('/', 'home')->name('home');
 
 // Agendaoverzicht
 Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');

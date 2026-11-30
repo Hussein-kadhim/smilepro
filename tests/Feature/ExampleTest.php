@@ -10,11 +10,13 @@ class ExampleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_is_redirected_to_the_laravel_login(): void
+    public function test_guest_sees_public_homepage_and_laravel_login_link(): void
     {
         $response = $this->get(route('home'));
 
-        $response->assertRedirect(route('login'));
+        $response->assertOk()->assertSee('Welkom bij SmilePro')->assertSee(route('login'))
+            ->assertDontSee(route('afspraken.index'))->assertDontSee(route('dashboard'))
+            ->assertDontSee(route('profile.edit'));
         $this->get(route('login'))->assertInertia(fn ($page) => $page->component('auth/login'));
     }
 
@@ -23,6 +25,6 @@ class ExampleTest extends TestCase
         $user = User::factory()->create(['name' => 'Rayan']);
 
         $this->actingAs($user)->get(route('home'))->assertOk()
-            ->assertSee('Welkom, Rayan.')->assertSee(route('dashboard'));
+            ->assertSee('Welkom bij SmilePro')->assertSee('Mijn omgeving')->assertSee(route('dashboard'));
     }
 }
