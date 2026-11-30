@@ -53,4 +53,19 @@ class PatientenOverzichtTest extends TestCase
         $response->assertSee('Foutmelding');
         $response->assertSee('Er kan momenteel geen verbinding worden gemaakt met de patiëntgegevens.');
     }
+
+    public function test_unhappy_path_openen_zonder_communicatietoestemming_mislukt(): void
+    {
+        $this->seed(SmileProSeeder::class);
+
+        $response = $this->get('/patienten/3');
+
+        $response->assertRedirect(route('patient.index'));
+        $response->assertSessionHas('actiefout');
+
+        $this->followRedirects($response)
+            ->assertSee('Actie mislukt')
+            ->assertSee('Ahmed El Idrissi')
+            ->assertSee('geen toestemming voor communicatie');
+    }
 }

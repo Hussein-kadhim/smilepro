@@ -152,6 +152,15 @@
                     </a>
                 </div>
 
+                @if(!empty($actiefout))
+                    <div class="unhappy-box p-3 mb-3" role="alert">
+                        <div class="fw-bold mb-1">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i> Actie mislukt:
+                        </div>
+                        <p class="mb-0">{{ $actiefout }}</p>
+                    </div>
+                @endif
+
                 @if(!empty($foutmelding))
                     <div class="unhappy-box p-3 mt-3" role="alert">
                         <div class="fw-bold mb-1">
