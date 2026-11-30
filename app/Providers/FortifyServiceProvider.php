@@ -32,6 +32,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Fortify::ignoreRoutes();
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
@@ -53,9 +54,9 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
-            'status' => $request->session()->get('status'),
+        Fortify::loginView(fn (Request $request) => view('auth.login', [
+            'title' => 'Inloggen - SmilePro',
+            'gekozenRol' => (string) $request->query('rol', ''),
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
