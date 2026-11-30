@@ -7,8 +7,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Laat alleen gebruikers met een van de opgegeven rollen door.
- * Gebruik in een route: ->middleware('rol:Patient') of ->middleware('rol:Tandarts,Praktijkmanager').
+ * Laat alleen ingelogde gebruikers met een van de opgegeven rollen door.
+ * Gebruik: ->middleware('rol:Patient') of ->middleware('rol:Tandarts,Praktijkmanager').
  */
 class EnsureUserHasRole
 {

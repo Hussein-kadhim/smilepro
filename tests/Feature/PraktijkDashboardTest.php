@@ -2,33 +2,23 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Database\Seeders\SmileProSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Tests\Concerns\ActsAsSeededUser;
 use Tests\TestCase;
 
 class PraktijkDashboardTest extends TestCase
 {
+    use ActsAsSeededUser;
     use RefreshDatabase;
-
-    private function managerSession(): array
-    {
-        $managerId = DB::table('Gebruiker')->insertGetId([
-            'Voornaam' => 'Test',
-            'Achternaam' => 'Manager',
-            'Email' => 'manager@example.test',
-            'Wachtwoord' => bcrypt('password'),
-            'Rol' => 'Praktijkmanager',
-        ]);
-
-        return ['ingelogde_gebruiker' => ['id' => $managerId, 'rol' => 'Praktijkmanager']];
-    }
 
     public function test_manager_sees_aggregates_of_appointments_treatments_and_paid_invoices(): void
     {
-        $this->seed(SmileProSeeder::class);
+        $this->seedAndLoginAsManager();
 
-        $this->withSession($this->managerSession())->get(route('dashboard'))
+        $this->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Afspraken')
             ->assertSee('4')
@@ -38,7 +28,9 @@ class PraktijkDashboardTest extends TestCase
 
     public function test_empty_dashboard_preserves_navigation(): void
     {
-        $this->withSession($this->managerSession())->get(route('dashboard'))->assertOk()
+        $this->actingAs(User::factory()->metRol('Praktijkmanager')->create());
+
+        $this->get(route('dashboard'))->assertOk()
             ->assertSee('Dashboard')
             ->assertSee('Planningsoverzicht')
             ->assertSee('Facturenoverzicht');
@@ -46,9 +38,12 @@ class PraktijkDashboardTest extends TestCase
 
     public function test_patient_does_not_see_practice_revenue(): void
     {
-        $this->withSession(['ingelogde_gebruiker' => ['id' => 1, 'rol' => 'Patient']])
-            ->get(route('dashboard'))->assertOk()
-            ->assertDontSee('Omzet uit betaalde facturen');
+        $this->seedAndLoginAsPatient();
+
+        $this->get(route('dashboard'))->assertOk()
+            ->assertDontSee('Omzet uit betaalde facturen')
+            ->assertSee('Mijn afspraken')
+            ->assertDontSee('Agendaoverzicht');
     }
 
     public function test_seeded_manager_can_see_practice_figures_after_fortify_login(): void
@@ -65,7 +60,5 @@ class PraktijkDashboardTest extends TestCase
         $this->get(route('dashboard'))->assertOk()
             ->assertSee('Afspraken')
             ->assertSee('4');
-        $this->get(route('afspraken.index'))->assertOk()
-            ->assertSee('Mijn afspraken');
     }
 }

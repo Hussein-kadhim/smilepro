@@ -2,24 +2,25 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Database\Seeders\SmileProSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Tests\Concerns\ActsAsSeededUser;
 use Tests\TestCase;
 
 class MijnAfsprakenTest extends TestCase
 {
+    use ActsAsSeededUser;
     use RefreshDatabase;
 
     public function test_patient_only_sees_own_appointment_status(): void
     {
-        $this->seed(SmileProSeeder::class);
-        $patient = DB::table('Patient')->where('Id', 1)->first();
+        $this->seedAndLoginAsPatient();
         DB::table('Afspraak')->where('Id', 1)->update(['Status' => 'Bevestigd']);
         DB::table('Afspraak')->where('Id', 2)->update(['Status' => 'Andere afspraak']);
 
-        $this->withSession(['ingelogde_gebruiker' => ['id' => $patient->GebruikerId, 'rol' => 'Patient']])
-            ->get(route('afspraken.index'))->assertOk()
+        $this->get(route('afspraken.index'))->assertOk()
             ->assertSee('Mijn afspraken')
             ->assertSee('Bevestigd')
             ->assertDontSee('Andere afspraak');
@@ -27,12 +28,11 @@ class MijnAfsprakenTest extends TestCase
 
     public function test_patient_can_navigate_when_there_are_no_appointments(): void
     {
-        $this->seed(SmileProSeeder::class);
-        $patient = DB::table('Patient')->where('Id', 1)->first();
+        $user = $this->seedAndLoginAsPatient();
+        $patient = DB::table('Patient')->where('GebruikerId', $user->practice_account_id)->first();
         DB::table('Afspraak')->where('PatientId', $patient->Id)->update(['IsActief' => false]);
 
-        $this->withSession(['ingelogde_gebruiker' => ['id' => $patient->GebruikerId, 'rol' => 'Patient']])
-            ->get(route('afspraken.index'))->assertOk()
+        $this->get(route('afspraken.index'))->assertOk()
             ->assertSee('Er zijn geen afspraken beschikbaar.');
     }
 
@@ -57,5 +57,12 @@ class MijnAfsprakenTest extends TestCase
         $this->get(route('afspraken.index'))->assertOk()
             ->assertSee('Mijn afspraken')
             ->assertSee('Geaccepteerd');
+    }
+
+    public function test_medewerker_krijgt_geen_toegang_tot_mijn_afspraken(): void
+    {
+        $this->seedAndLoginAsManager();
+
+        $this->get(route('afspraken.index'))->assertForbidden();
     }
 }

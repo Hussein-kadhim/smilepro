@@ -3,18 +3,20 @@
 namespace Tests\Feature;
 
 use App\Models\FactuurModel;
-use Database\Seeders\SmileProSeeder;
+use App\Models\User;
 use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\ActsAsSeededUser;
 use Tests\TestCase;
 
 class FacturenOverzichtTest extends TestCase
 {
+    use ActsAsSeededUser;
     use RefreshDatabase;
 
     public function test_happy_path_facturenoverzicht_tonen_met_beschikbare_gegevens(): void
     {
-        $this->seed(SmileProSeeder::class);
+        $this->seedAndLoginAsManager();
 
         $response = $this->get('/facturen');
 
@@ -33,6 +35,8 @@ class FacturenOverzichtTest extends TestCase
 
     public function test_unhappy_path_facturenoverzicht_tonen_zonder_beschikbare_gegevens(): void
     {
+        $this->actingAs(User::factory()->metRol('Praktijkmanager')->create());
+
         $this->mock(FactuurModel::class, function ($mock) {
             $mock->shouldReceive('getFacturenOverzicht')
                 ->once()
@@ -48,7 +52,7 @@ class FacturenOverzichtTest extends TestCase
 
     public function test_happy_path_download_van_betaalde_factuur_werkt(): void
     {
-        $this->seed(SmileProSeeder::class);
+        $this->seedAndLoginAsManager();
 
         $response = $this->get('/facturen/1/download');
 
@@ -59,7 +63,7 @@ class FacturenOverzichtTest extends TestCase
 
     public function test_unhappy_path_download_van_vervallen_factuur_mislukt(): void
     {
-        $this->seed(SmileProSeeder::class);
+        $this->seedAndLoginAsManager();
 
         $response = $this->get('/facturen/3/download');
 
@@ -70,5 +74,12 @@ class FacturenOverzichtTest extends TestCase
             ->assertSee('Actie mislukt')
             ->assertSee('F2026-003')
             ->assertSee('vervallen');
+    }
+
+    public function test_patient_krijgt_geen_toegang_tot_facturen(): void
+    {
+        $this->seedAndLoginAsPatient();
+
+        $this->get('/facturen')->assertForbidden();
     }
 }

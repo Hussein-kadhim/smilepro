@@ -10,6 +10,15 @@
     @stack('styles')
 </head>
 <body>
+    @php
+        $user = auth()->user();
+        $naam = $user->name ?? ($defaultNaam ?? 'SmilePro');
+        $rol = $user->rol ?? ($defaultRol ?? 'Gebruiker');
+        $isPatient = $rol === 'Patient';
+        $isMedewerker = in_array($rol, \App\Models\User::MEDEWERKER_ROLLEN, true);
+        $initialen = collect(explode(' ', $naam))->map(fn ($w) => mb_substr($w, 0, 1))->take(2)->implode('');
+    @endphp
+
     <div class="overlay"></div>
 
     <div class="sp-shell">
@@ -33,52 +42,73 @@
                         <span>Dashboard</span>
                     </a>
                 </li>
-                <li>
-                    <a href="{{ route('afspraken.index') }}" @class(['active' => ($active ?? '') === 'afspraken'])>
-                        <i class="fa-regular fa-calendar"></i>
-                        <span>Mijn afspraken</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('agenda.index') }}" @class(['active' => ($active ?? '') === 'agenda'])>
-                        <i class="fa-solid fa-calendar-check"></i>
-                        <span>Agendaoverzicht</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('planning.index') }}" @class(['active' => ($active ?? '') === 'planning'])>
-                        <i class="fa-solid fa-clipboard-list"></i>
-                        <span>Planningsoverzicht</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('dossier.index') }}" @class(['active' => ($active ?? '') === 'dossier'])>
-                        <i class="fa-regular fa-folder-open"></i>
-                        <span>Dossieroverzicht</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('patient.index') }}" @class(['active' => ($active ?? '') === 'patient'])>
-                        <i class="fa-solid fa-users"></i>
-                        <span>Patiëntenoverzicht</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('factuur.index') }}" @class(['active' => ($active ?? '') === 'factuur'])>
-                        <i class="fa-solid fa-file-invoice-dollar"></i>
-                        <span>Facturenoverzicht</span>
-                    </a>
-                </li>
+
+                @if($isPatient)
+                    <li>
+                        <a href="{{ route('afspraken.index') }}" @class(['active' => ($active ?? '') === 'afspraken'])>
+                            <i class="fa-regular fa-calendar"></i>
+                            <span>Mijn afspraken</span>
+                        </a>
+                    </li>
+                    @auth
+                        <li>
+                            <a href="{{ route('meldingen.index') }}" @class(['active' => ($active ?? '') === 'meldingen'])>
+                                <i class="fa-regular fa-bell"></i>
+                                <span>Meldingen en tips</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('privacy.index') }}" @class(['active' => ($active ?? '') === 'privacy'])>
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>Privacy en rechten</span>
+                            </a>
+                        </li>
+                    @endauth
+                @endif
+
+                @if($isMedewerker)
+                    <li>
+                        <a href="{{ route('agenda.index') }}" @class(['active' => ($active ?? '') === 'agenda'])>
+                            <i class="fa-solid fa-calendar-check"></i>
+                            <span>Agendaoverzicht</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('planning.index') }}" @class(['active' => ($active ?? '') === 'planning'])>
+                            <i class="fa-solid fa-clipboard-list"></i>
+                            <span>Planningsoverzicht</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('dossier.index') }}" @class(['active' => ($active ?? '') === 'dossier'])>
+                            <i class="fa-regular fa-folder-open"></i>
+                            <span>Dossieroverzicht</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('patient.index') }}" @class(['active' => ($active ?? '') === 'patient'])>
+                            <i class="fa-solid fa-users"></i>
+                            <span>Patiëntenoverzicht</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('factuur.index') }}" @class(['active' => ($active ?? '') === 'factuur'])>
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                            <span>Facturenoverzicht</span>
+                        </a>
+                    </li>
+                    @auth
+                        <li>
+                            <a href="{{ route('beoordelingen.index') }}" @class(['active' => ($active ?? '') === 'beoordelingen'])>
+                                <i class="fa-regular fa-star"></i>
+                                <span>Beoordelingen</span>
+                            </a>
+                        </li>
+                    @endauth
+                @endif
             </ul>
 
             <div class="sp-sidebar-footer w-100">
-                @php
-                    $ingelogd = session('ingelogde_gebruiker');
-                    $user = auth()->user();
-                    $naam = $user->name ?? ($ingelogd['naam'] ?? ($defaultNaam ?? 'SmilePro'));
-                    $rol = $ingelogd['rol'] ?? ($defaultRol ?? 'Gebruiker');
-                    $initialen = collect(explode(' ', $naam))->map(fn ($w) => mb_substr($w, 0, 1))->take(2)->implode('');
-                @endphp
                 <div class="sp-user-badge">
                     <span class="sp-user-avatar">{{ $initialen }}</span>
                     <div class="text-truncate">
@@ -86,9 +116,18 @@
                         <div class="text-muted-dark" style="font-size: 0.72rem;">{{ $rol }}</div>
                     </div>
                 </div>
-                <a href="{{ route('practice.login') }}" class="btn btn-navy btn-sm w-100 text-start px-3 py-2">
-                    <i class="fa-solid fa-right-to-bracket me-2"></i> Wissel rol / Inloggen
-                </a>
+                @auth
+                    <form method="POST" action="{{ route('logout') }}" class="w-100">
+                        @csrf
+                        <button type="submit" class="btn btn-navy btn-sm w-100 text-start px-3 py-2">
+                            <i class="fa-solid fa-right-from-bracket me-2"></i> Uitloggen
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-navy btn-sm w-100 text-start px-3 py-2">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i> Inloggen
+                    </a>
+                @endauth
             </div>
         </aside>
 

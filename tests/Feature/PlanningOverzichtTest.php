@@ -3,18 +3,20 @@
 namespace Tests\Feature;
 
 use App\Models\PlanningModel;
-use Database\Seeders\SmileProSeeder;
+use App\Models\User;
 use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\ActsAsSeededUser;
 use Tests\TestCase;
 
 class PlanningOverzichtTest extends TestCase
 {
+    use ActsAsSeededUser;
     use RefreshDatabase;
 
     public function test_happy_path_planningsoverzicht_tonen_met_beschikbare_gegevens(): void
     {
-        $this->seed(SmileProSeeder::class);
+        $this->seedAndLoginAsManager();
 
         $response = $this->get('/planning');
 
@@ -30,6 +32,8 @@ class PlanningOverzichtTest extends TestCase
 
     public function test_unhappy_path_planningsoverzicht_tonen_zonder_beschikbare_gegevens(): void
     {
+        $this->actingAs(User::factory()->metRol('Praktijkmanager')->create());
+
         $this->mock(PlanningModel::class, function ($mock) {
             $mock->shouldReceive('getPlanningOverzicht')
                 ->once()
@@ -45,7 +49,7 @@ class PlanningOverzichtTest extends TestCase
 
     public function test_happy_path_geplande_afspraak_bevestigen(): void
     {
-        $this->seed(SmileProSeeder::class);
+        $this->seedAndLoginAsManager();
 
         $response = $this->post('/planning/2/bevestigen');
 
@@ -56,7 +60,7 @@ class PlanningOverzichtTest extends TestCase
 
     public function test_unhappy_path_afgeronde_afspraak_bevestigen_mislukt(): void
     {
-        $this->seed(SmileProSeeder::class);
+        $this->seedAndLoginAsManager();
 
         $response = $this->post('/planning/3/bevestigen');
 
@@ -66,5 +70,12 @@ class PlanningOverzichtTest extends TestCase
         $this->followRedirects($response)
             ->assertSee('Actie mislukt')
             ->assertSee('al afgerond');
+    }
+
+    public function test_patient_krijgt_geen_toegang_tot_planning(): void
+    {
+        $this->seedAndLoginAsPatient();
+
+        $this->get('/planning')->assertForbidden();
     }
 }

@@ -3,7 +3,7 @@
     'breadcrumb' => 'Dashboard',
     'active' => 'dashboard',
     'defaultNaam' => $naam ?? 'SmilePro',
-    'defaultRol' => $praktijkmanager ? 'Praktijkmanager' : 'Gebruiker',
+    'defaultRol' => $rol ?? 'Gebruiker',
     'stylesheet' => 'css/style.css',
 ])
 
@@ -12,8 +12,12 @@
         <h1 class="sp-hero-title">{{ $naam ? 'Welkom, '.$naam : 'Welkom bij SmilePro' }}</h1>
         <p class="sp-hero-subtitle">{{ $praktijkmanager ? 'Praktijkoverzicht' : 'Mijn SmilePro' }}</p>
         <div class="d-flex flex-wrap gap-2 mt-3">
-            <a href="{{ route('agenda.index') }}" class="btn btn-soft-blue btn-sm">Agendaoverzicht</a>
-            <a href="{{ route('dossier.index') }}" class="btn btn-soft-blue btn-sm">Dossieroverzicht</a>
+            @if(!empty($isMedewerker))
+                <a href="{{ route('agenda.index') }}" class="btn btn-soft-blue btn-sm">Agendaoverzicht</a>
+                <a href="{{ route('dossier.index') }}" class="btn btn-soft-blue btn-sm">Dossieroverzicht</a>
+            @elseif(($rol ?? '') === 'Patient')
+                <a href="{{ route('afspraken.index') }}" class="btn btn-soft-blue btn-sm">Mijn afspraken</a>
+            @endif
             <a href="{{ route('home') }}" class="btn btn-navy btn-sm">Homepage</a>
         </div>
     </section>

@@ -121,10 +121,6 @@ export default function Login({ status, canResetPassword }: Props) {
                 )}
             </Form>
 
-            <a href="/praktijk/login" className="text-center text-sm underline">
-                Inloggen met een praktijkaccount
-            </a>
-
             {status && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">
                     {status}

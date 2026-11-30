@@ -3,18 +3,20 @@
 namespace Tests\Feature;
 
 use App\Models\AgendaModel;
-use Database\Seeders\SmileProSeeder;
+use App\Models\User;
 use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\ActsAsSeededUser;
 use Tests\TestCase;
 
 class AgendaOverzichtTest extends TestCase
 {
+    use ActsAsSeededUser;
     use RefreshDatabase;
 
     public function test_happy_path_agendaoverzicht_tonen_met_beschikbare_gegevens(): void
     {
-        $this->seed(SmileProSeeder::class);
+        $this->seedAndLoginAsManager();
 
         $response = $this->get('/agenda');
 
@@ -34,6 +36,8 @@ class AgendaOverzichtTest extends TestCase
 
     public function test_unhappy_path_agendaoverzicht_tonen_zonder_beschikbare_gegevens(): void
     {
+        $this->actingAs(User::factory()->metRol('Praktijkmanager')->create());
+
         $this->mock(AgendaModel::class, function ($mock) {
             $mock->shouldReceive('getAgendaOverzicht')
                 ->once()
@@ -45,5 +49,12 @@ class AgendaOverzichtTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Foutmelding');
         $response->assertSee('De agendagegevens zijn momenteel niet beschikbaar of tijdelijk niet bereikbaar.');
+    }
+
+    public function test_patient_krijgt_geen_toegang_tot_agenda(): void
+    {
+        $this->seedAndLoginAsPatient();
+
+        $this->get('/agenda')->assertForbidden();
     }
 }

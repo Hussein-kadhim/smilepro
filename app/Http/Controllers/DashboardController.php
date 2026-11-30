@@ -3,58 +3,46 @@
 namespace App\Http\Controllers;
 
 use App\Models\PatientAfspraken;
+use App\Models\User;
 use App\Support\DatabaseScenario;
 use Illuminate\Database\QueryException;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
- * Toont het dashboard na inloggen: praktijkcijfers voor managers, recente afspraken voor iedereen.
+ * Toont het dashboard na Laravel-login: praktijkcijfers voor managers, recente afspraken voor anderen.
  */
 class DashboardController extends Controller
 {
     /**
-     * Bouw het dashboard op basis van rol en beschikbare gegevens.
-     * Praktijkmanagers zien totalen; andere rollen zien vooral hun recente afspraken.
+     * Bouw het dashboard op basis van de rol van de ingelogde gebruiker.
      */
-    public function __invoke(Request $request): View|RedirectResponse
+    public function __invoke(Request $request): View
     {
-        $account = $request->session()->get('ingelogde_gebruiker');
         $user = $request->user();
-
-        // Zonder sessie of Fortify-login mag het dashboard niet open.
-        if (! isset($account['id']) && ! $user) {
-            return redirect()->guest(route('login'));
-        }
+        $accountId = $user?->getAttribute('practice_account_id');
+        $rol = $user?->rol;
 
         $overzicht = null;
         $recenteAfspraken = collect();
-        $praktijkmanager = false;
+        $praktijkmanager = $rol === 'Praktijkmanager';
         $gegevensOnbeschikbaar = false;
-        $accountId = $user ? $user->getAttribute('practice_account_id') : ($account['id'] ?? null);
 
         try {
             DatabaseScenario::check($request, 'Afspraak');
             if ($accountId !== null) {
-                // Alleen actieve praktijkmanagers krijgen aggregaties te zien.
-                $praktijkmanager = DB::table('Gebruiker')->where('Id', $accountId)
-                    ->where('Rol', 'Praktijkmanager')->where('IsActief', true)->exists();
-
                 if ($praktijkmanager) {
                     $afspraken = DB::table('Afspraak')->where('IsActief', true)->count();
                     $behandelingen = DB::table('Afspraak')->where('IsActief', true)
                         ->where('Status', 'Afgerond')->count();
                     $omzet = DB::table('Factuur')->where('IsActief', true)->where('Status', 'Betaald')->sum('Bedrag');
 
-                    // Leeg dashboard niet forceren als er nog geen cijfers zijn.
                     if ($afspraken > 0 || $omzet > 0) {
                         $overzicht = compact('afspraken', 'behandelingen', 'omzet');
                     }
                 }
 
-                // Iedereen met een account ziet de laatste drie eigen afspraken.
                 $recenteAfspraken = PatientAfspraken::forAccount((int) $accountId)
                     ->orderByDesc('afspraak.Datum')->orderByDesc('afspraak.Starttijd')
                     ->limit(3)->get();
@@ -70,9 +58,11 @@ class DashboardController extends Controller
             'recenteAfspraken' => $recenteAfspraken,
             'praktijkmanager' => $praktijkmanager,
             'gegevensOnbeschikbaar' => $gegevensOnbeschikbaar,
-            'naam' => $user?->name ?? ($account['naam'] ?? null),
-            'afsprakenUrl' => route('afspraken.index'),
-            'profielUrl' => $user ? route('profile.edit') : null,
+            'naam' => $user?->name,
+            'rol' => $rol,
+            'afsprakenUrl' => $rol === 'Patient' ? route('afspraken.index') : route('planning.index'),
+            'profielUrl' => route('profile.edit'),
+            'isMedewerker' => in_array($rol, User::MEDEWERKER_ROLLEN, true),
         ]);
     }
 }

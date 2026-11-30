@@ -3,18 +3,20 @@
 namespace Tests\Feature;
 
 use App\Models\PatientModel;
-use Database\Seeders\SmileProSeeder;
+use App\Models\User;
 use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\ActsAsSeededUser;
 use Tests\TestCase;
 
 class PatientenOverzichtTest extends TestCase
 {
+    use ActsAsSeededUser;
     use RefreshDatabase;
 
     public function test_happy_path_patientenoverzicht_tonen_met_beschikbare_gegevens(): void
     {
-        $this->seed(SmileProSeeder::class);
+        $this->seedAndLoginAsManager();
 
         $response = $this->get('/patienten');
 
@@ -28,7 +30,7 @@ class PatientenOverzichtTest extends TestCase
 
     public function test_happy_path_patient_detail_tonen(): void
     {
-        $this->seed(SmileProSeeder::class);
+        $this->seedAndLoginAsManager();
 
         $response = $this->get('/patienten/1');
 
@@ -41,6 +43,8 @@ class PatientenOverzichtTest extends TestCase
 
     public function test_unhappy_path_patientenoverzicht_tonen_zonder_beschikbare_gegevens(): void
     {
+        $this->actingAs(User::factory()->metRol('Praktijkmanager')->create());
+
         $this->mock(PatientModel::class, function ($mock) {
             $mock->shouldReceive('getAllPatienten')
                 ->once()
@@ -56,7 +60,7 @@ class PatientenOverzichtTest extends TestCase
 
     public function test_unhappy_path_openen_zonder_communicatietoestemming_mislukt(): void
     {
-        $this->seed(SmileProSeeder::class);
+        $this->seedAndLoginAsManager();
 
         $response = $this->get('/patienten/3');
 
@@ -67,5 +71,12 @@ class PatientenOverzichtTest extends TestCase
             ->assertSee('Actie mislukt')
             ->assertSee('Ahmed El Idrissi')
             ->assertSee('geen toestemming voor communicatie');
+    }
+
+    public function test_patient_krijgt_geen_toegang_tot_patientenoverzicht(): void
+    {
+        $this->seedAndLoginAsPatient();
+
+        $this->get('/patienten')->assertForbidden();
     }
 }

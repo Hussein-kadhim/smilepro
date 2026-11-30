@@ -34,16 +34,16 @@ class SmileProSeeder extends Seeder
             DB::table('users')->updateOrInsert(
                 ['email' => $g['Email']],
                 [
-                    'name' => $g['Voornaam'] . ' ' . $g['Achternaam'],
+                    'name' => $g['Voornaam'].' '.$g['Achternaam'],
                     'password' => $g['Wachtwoord'],
+                    'rol' => $g['Rol'],
+                    'is_actief' => true,
+                    'practice_account_id' => $g['Id'],
                     'email_verified_at' => now(),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]
             );
-
-            DB::table('users')->where('email', $g['Email'])->where('password', $g['Wachtwoord'])
-                ->update(['practice_account_id' => $g['Id']]);
         }
 
         DB::table('Patient')->insertOrIgnore([

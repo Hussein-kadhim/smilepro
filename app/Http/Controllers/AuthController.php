@@ -94,7 +94,10 @@ class AuthController extends Controller
         ]);
         $request->session()->put('rol', $gebruiker->Rol);
 
-        return redirect()->route('agenda.index')->with('succesmelding', 'Welkom terug, '.$gebruiker->Voornaam.' '.$gebruiker->Achternaam.' ('.$gebruiker->Rol.')!');
+        // Patiënten naar hun dashboard; medewerkers naar de agenda.
+        $bestemming = $gebruiker->Rol === 'Patient' ? 'dashboard' : 'agenda.index';
+
+        return redirect()->route($bestemming)->with('succesmelding', 'Welkom terug, '.$gebruiker->Voornaam.' '.$gebruiker->Achternaam.' ('.$gebruiker->Rol.')!');
     }
 
     /**
