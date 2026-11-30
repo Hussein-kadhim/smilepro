@@ -27,7 +27,7 @@ export function AppointmentList({ appointments }: { appointments: Appointment[] 
                             </p>
                         </div>
                     </div>
-                    <Badge variant="secondary">{appointment.Status}</Badge>
+                    <Badge variant="secondary" className={['Geaccepteerd', 'Bevestigd'].includes(appointment.Status) ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : undefined}>{appointment.Status}</Badge>
                 </li>
             ))}
         </ul>

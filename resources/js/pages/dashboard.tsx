@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowUpRight, CalendarDays, CircleCheck, Wallet } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, CircleCheck, Settings2, Wallet } from 'lucide-react';
 import { AppointmentList } from '@/components/appointment-list';
 import type { Appointment } from '@/components/appointment-list';
 import DatabaseError from '@/components/database-error';
@@ -29,28 +29,33 @@ export default function Dashboard({
     return (
         <>
             <Head title="Dashboard" />
-            <main className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-8">
-                <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-muted/40 p-6 md:p-8">
-                    <div className="min-w-0">
-                        <p className="mb-2 text-sm font-medium text-muted-foreground">{praktijkmanager ? 'Praktijkoverzicht' : 'Mijn SmilePro'}</p>
-                        <h1 className="break-words text-3xl font-semibold tracking-tight">{naam ? `Welkom, ${naam}` : 'Welkom bij SmilePro'}</h1>
+            <main className="mx-auto w-full max-w-7xl space-y-8 p-4 pb-24 md:p-8 md:pb-24">
+                <header className="relative isolate flex flex-wrap items-end justify-between gap-6 overflow-hidden rounded-2xl bg-[#002941] px-6 py-8 text-white md:px-10 md:py-10">
+                    <div aria-hidden="true" className="pointer-events-none absolute -top-24 right-0 -z-10 size-80 rounded-full border-[36px] border-[#bdf0fd]/10" />
+                    <div className="min-w-0 space-y-2.5">
+                        <p className="text-sm font-medium tracking-wide text-[#bdf0fd]">{praktijkmanager ? 'Praktijkoverzicht' : 'Mijn SmilePro'}</p>
+                        <h1 className="text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{naam ? `Welkom, ${naam}` : 'Welkom bij SmilePro'}</h1>
                     </div>
-                    <Button asChild variant="outline">
+                    <Button asChild variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white hover:text-[#002941]">
                         <a href="/">Homepage <ArrowUpRight aria-hidden="true" /></a>
                     </Button>
                 </header>
                 {metrics ? (
-                    <div className="grid gap-4 md:grid-cols-3">
+                    <section aria-label="Praktijkcijfers" className="grid gap-4 md:grid-cols-3">
                         {metrics.map(({ label, value, icon: Icon }) => (
-                            <Card key={label}>
-                                <CardHeader className="flex items-center justify-between gap-3">
-                                    <CardTitle className="text-sm font-medium">{label}</CardTitle>
-                                    <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                                </CardHeader>
-                                <CardContent className="text-3xl font-semibold tabular-nums">{value}</CardContent>
+                            <Card key={label} className="gap-0 rounded-2xl">
+                                <CardContent className="flex items-start justify-between gap-4">
+                                    <div className="space-y-2">
+                                        <p className="text-sm font-medium text-muted-foreground">{label}</p>
+                                        <p className="text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
+                                    </div>
+                                    <span className="shrink-0 rounded-xl bg-[#bdf0fd]/55 p-3 text-[#002941] dark:bg-[#bdf0fd]/15 dark:text-[#bdf0fd]">
+                                        <Icon className="size-5" aria-hidden="true" />
+                                    </span>
+                                </CardContent>
                             </Card>
                         ))}
-                    </div>
+                    </section>
                 ) : praktijkmanager || gegevensOnbeschikbaar ? (
                     <Card>
                         <CardHeader><CardTitle>{praktijkmanager ? 'Praktijkoverzicht' : 'Mijn SmilePro-portaal'}</CardTitle></CardHeader>
@@ -62,19 +67,26 @@ export default function Dashboard({
                     </Card>
                 ) : null}
                 {!gegevensOnbeschikbaar && (!praktijkmanager || recenteAfspraken.length > 0) && (
-                    <div className="grid items-start gap-4 lg:grid-cols-3">
-                        <Card className="lg:col-span-2">
-                            <CardHeader><CardTitle>Mijn afspraken</CardTitle></CardHeader>
+                    <div className="grid gap-4 lg:grid-cols-3">
+                        <Card className="gap-5 rounded-2xl lg:col-span-2">
+                            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
+                                <CardTitle className="text-lg">Mijn afspraken</CardTitle>
+                                <Button asChild variant="ghost" size="sm" className="-mr-2">
+                                    <Link href={afsprakenUrl}>Bekijk alle afspraken <ArrowRight aria-hidden="true" /></Link>
+                                </Button>
+                            </CardHeader>
                             <CardContent className="space-y-4">
                                 {recenteAfspraken.length ? (
                                     <AppointmentList appointments={recenteAfspraken} />
                                 ) : <p role="status" className="text-muted-foreground">Er staan nog geen afspraken bij dit account.</p>}
-                                <Button asChild variant="outline"><Link href={afsprakenUrl}>Bekijk alle afspraken</Link></Button>
                             </CardContent>
                         </Card>
                         {profielUrl && (
-                            <Card>
-                                <CardHeader><CardTitle>Mijn profiel</CardTitle></CardHeader>
+                            <Card className="gap-4 rounded-2xl">
+                                <CardHeader className="flex-row items-center justify-between gap-3">
+                                    <CardTitle className="text-lg">Mijn profiel</CardTitle>
+                                    <Settings2 className="size-5 text-muted-foreground" aria-hidden="true" />
+                                </CardHeader>
                                 <CardContent className="space-y-4">
                                     <p className="text-sm text-muted-foreground">Beheer je naam, e-mailadres en wachtwoord.</p>
                                     <Button asChild variant="outline"><Link href={profielUrl}>Accountinstellingen</Link></Button>
