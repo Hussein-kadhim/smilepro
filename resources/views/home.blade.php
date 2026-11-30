@@ -49,10 +49,6 @@
     </style>
 </head>
 <body>
-    @php
-        $demoBeschikbaar = app()->environment('local');
-        $toonUnhappy = $demoBeschikbaar && request()->query('demo') === 'unhappy';
-    @endphp
     <header>
         <div class="wrap bar">
             <a class="brand" href="{{ route('home') }}">Smile<span>Pro</span></a>
@@ -80,23 +76,17 @@
         </section>
         <section class="wrap modules" id="mondzorg" aria-labelledby="modules-title">
             <h2 id="modules-title">Onze mondzorg</h2>
-            @if ($toonUnhappy)
+            @if ($mondzorg->isEmpty())
                 <p class="demo-notice" role="status">De informatie over onze behandelingen is momenteel niet beschikbaar.</p>
             @else
-            <div class="grid">
-                <article class="card">
-                    <h3>Controle</h3>
-                    <p>De tandarts controleert je gebit en tandvlees. Zo kun je eventuele problemen vroeg aanpakken.</p>
-                </article>
-                <article class="card">
-                    <h3>Mondhygiëne</h3>
-                    <p>De mondhygiënist helpt je met gebitsreiniging en advies voor de dagelijkse verzorging van je gebit.</p>
-                </article>
-                <article class="card">
-                    <h3>Behandelingen</h3>
-                    <p>Als er iets aan je gebit moet gebeuren, bespreekt de tandarts welke behandeling bij je past.</p>
-                </article>
-            </div>
+                <div class="grid">
+                    @foreach ($mondzorg as $onderdeel)
+                        <article class="card">
+                            <h3>{{ $onderdeel->title }}</h3>
+                            <p>{{ $onderdeel->description }}</p>
+                        </article>
+                    @endforeach
+                </div>
             @endif
         </section>
     </main>
@@ -111,6 +101,9 @@
             <summary>Demo scenario</summary>
             <div class="demo-panel">
                 <p>Lopend scenario: <strong>{{ $toonUnhappy ? 'Unhappy' : 'Happy' }}</strong></p>
+                @if ($databasefout)
+                    <p>Databasequery mislukt. Laravel toont de terugvalmelding.</p>
+                @endif
                 <a href="{{ route('home', ['demo' => 'happy']) }}#mondzorg" @if (! $toonUnhappy) aria-current="true" @endif>Toon happy</a>
                 <a href="{{ route('home', ['demo' => 'unhappy']) }}#mondzorg" @if ($toonUnhappy) aria-current="true" @endif>Toon unhappy</a>
             </div>

@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
@@ -31,6 +33,7 @@ class ExampleTest extends TestCase
     public function test_local_homepage_demo_can_show_both_scenarios(): void
     {
         $this->app->instance('env', 'local');
+        Exceptions::fake();
 
         $this->get(route('home', ['demo' => 'happy']))->assertOk()
             ->assertSee('Toon unhappy')
@@ -39,6 +42,10 @@ class ExampleTest extends TestCase
         $this->get(route('home', ['demo' => 'unhappy']))->assertOk()
             ->assertSee('momenteel niet beschikbaar')->assertSee(route('login'))
             ->assertDontSee('<h3>Controle</h3>', escape: false);
+        Exceptions::assertReported(fn (QueryException $exception) => $exception->getConnectionName() === 'homepage_demo'
+            && str_contains($exception->getMessage(), 'no such table'));
+
+        $this->get(route('home'))->assertOk()->assertSee('<h3>Controle</h3>', escape: false);
     }
 
     public function test_homepage_demo_is_ignored_outside_local_environment(): void

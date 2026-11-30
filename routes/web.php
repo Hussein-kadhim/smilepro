@@ -5,11 +5,12 @@ use App\Http\Controllers\AfsprakenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DossierController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PatientController;
 use Illuminate\Support\Facades\Route;
 
 // Home
-Route::view('/', 'home')->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 // Agendaoverzicht
 Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');
