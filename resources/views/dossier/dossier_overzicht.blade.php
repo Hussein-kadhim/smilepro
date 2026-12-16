@@ -56,17 +56,40 @@
                     </div>
                 </form>
 
-                <!-- Teller + Knop "+ Dossier toevoegen" -->
+                <!-- Teller + Knoppen "+ Behandeling toevoegen" en "+ Dossier toevoegen" -->
                 <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-2 mb-3">
                     <div class="fw-semibold order-2 order-md-1 text-muted-dark">
                         <span id="dossierTeller" class="text-white">{{ $dossiers->count() }}</span> dossiers gevonden
                     </div>
-                    <div class="order-1 order-md-2">
-                        <a href="#dossier-toevoegen" class="btn btn-soft-blue w-100 w-md-auto px-3 py-2">
-                            <i class="fa-solid fa-plus"></i> Dossier toevoegen
+                    <div class="order-1 order-md-2 d-flex flex-wrap align-items-center gap-2">
+                        @if(!empty($magBehandelingToevoegen))
+                            <a href="{{ route('behandeling.create') }}" class="btn btn-soft-blue btn-sm text-nowrap px-3 py-2">
+                                <i class="fa-solid fa-plus me-1"></i> Behandeling toevoegen
+                            </a>
+                        @endif
+                        <a href="#dossier-toevoegen" class="btn btn-navy btn-sm text-nowrap px-3 py-2">
+                            <i class="fa-solid fa-plus me-1"></i> Dossier toevoegen
                         </a>
                     </div>
                 </div>
+
+                @if(!empty($actiesucces))
+                    <div class="sp-success-box p-3 mb-3" role="status">
+                        <div class="fw-bold mb-1">
+                            <i class="fa-solid fa-circle-check me-1"></i> Bevestiging:
+                        </div>
+                        <p class="mb-0">{{ $actiesucces }}</p>
+                    </div>
+                @endif
+
+                @if(!empty($actiefout))
+                    <div class="unhappy-box p-3 mb-3" role="alert">
+                        <div class="fw-bold mb-1">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i> Actie mislukt:
+                        </div>
+                        <p class="mb-0">{{ $actiefout }}</p>
+                    </div>
+                @endif
 
                 @if(!empty($foutmelding))
                     <!-- Scenario (unhappy): Geen verbinding / gegevens niet bereikbaar -->
