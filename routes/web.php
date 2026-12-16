@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AfsprakenController;
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\BehandelingController;
 use App\Http\Controllers\BeoordelingController;
 use App\Http\Controllers\BeschikbaarheidController;
 use App\Http\Controllers\DashboardController;
@@ -42,6 +43,10 @@ Route::middleware(['auth', 'verified'])->group(function () use ($medewerkerRolle
         Route::middleware('rol:Tandarts,Mondhygienist,Praktijkmanager')->group(function () {
             Route::get('/beschikbaarheid/toevoegen', [BeschikbaarheidController::class, 'create'])->name('beschikbaarheid.create');
             Route::post('/beschikbaarheid/toevoegen', [BeschikbaarheidController::class, 'store'])->name('beschikbaarheid.store');
+
+            Route::get('/behandeling/toevoegen', [BehandelingController::class, 'create'])->name('behandeling.create');
+            Route::post('/behandeling/toevoegen', [BehandelingController::class, 'store'])->name('behandeling.store');
+            Route::get('/dossier/behandeling/toevoegen', [BehandelingController::class, 'create']);
         });
 
         Route::get('/dossier', [DossierController::class, 'index'])->name('dossier.index');

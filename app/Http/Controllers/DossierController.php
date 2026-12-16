@@ -62,13 +62,19 @@ class DossierController extends Controller
             return $allergie !== '' && ! in_array($allergie, ['geen', 'geen bekend', 'geen allergieën', '-'], true);
         })->count();
 
+        $rol = $request->user()?->weergaveRol() ?? '';
+        $magBehandelingToevoegen = in_array($rol, ['Tandarts', 'Mondhygienist', 'Praktijkmanager'], true);
+
         return view('dossier.dossier_overzicht', [
             'title' => 'Dossieroverzicht',
             'dossiers' => $dossiers,
             'zoekterm' => $zoekterm,
             'foutmelding' => $foutmelding,
+            'actiesucces' => session('actiesucces'),
+            'actiefout' => session('actiefout'),
             'actieveDossiers' => $actieveDossiers,
             'medischeAlerts' => $medischeAlerts,
+            'magBehandelingToevoegen' => $magBehandelingToevoegen,
         ]);
     }
 }
