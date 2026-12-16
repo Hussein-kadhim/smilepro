@@ -80,6 +80,12 @@
                         </a>
                     </li>
                     <li>
+                        <a href="{{ route('beschikbaarheid.index') }}" @class(['active' => ($active ?? '') === 'beschikbaarheid'])>
+                            <i class="fa-regular fa-clock"></i>
+                            <span>Beschikbaarheid</span>
+                        </a>
+                    </li>
+                    <li>
                         <a href="{{ route('dossier.index') }}" @class(['active' => ($active ?? '') === 'dossier'])>
                             <i class="fa-regular fa-folder-open"></i>
                             <span>Dossieroverzicht</span>

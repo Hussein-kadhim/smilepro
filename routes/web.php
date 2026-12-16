@@ -3,6 +3,7 @@
 use App\Http\Controllers\AfsprakenController;
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\BeoordelingController;
+use App\Http\Controllers\BeschikbaarheidController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DossierController;
 use App\Http\Controllers\FactuurController;
@@ -34,6 +35,14 @@ Route::middleware(['auth', 'verified'])->group(function () use ($medewerkerRolle
         Route::get('/planning', [PlanningController::class, 'index'])->name('planning.index');
         Route::get('/planningsoverzicht', [PlanningController::class, 'index']);
         Route::post('/planning/{id}/bevestigen', [PlanningController::class, 'bevestigen'])->whereNumber('id')->name('planning.bevestigen');
+
+        Route::get('/beschikbaarheid', [BeschikbaarheidController::class, 'index'])->name('beschikbaarheid.index');
+        Route::get('/beschikbaarheidoverzicht', [BeschikbaarheidController::class, 'index']);
+
+        Route::middleware('rol:Tandarts,Mondhygienist,Praktijkmanager')->group(function () {
+            Route::get('/beschikbaarheid/toevoegen', [BeschikbaarheidController::class, 'create'])->name('beschikbaarheid.create');
+            Route::post('/beschikbaarheid/toevoegen', [BeschikbaarheidController::class, 'store'])->name('beschikbaarheid.store');
+        });
 
         Route::get('/dossier', [DossierController::class, 'index'])->name('dossier.index');
         Route::get('/dossiers', [DossierController::class, 'index']);
