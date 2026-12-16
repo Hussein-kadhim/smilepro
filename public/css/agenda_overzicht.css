@@ -450,6 +450,103 @@ body {
     border-radius: 0.75rem;
 }
 
+.sp-success-box {
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    background-color: rgba(6, 78, 59, 0.45);
+    color: #a7f3d0;
+    border-radius: 0.75rem;
+}
+
+/* Dark Form Card (Matching Wireframes) */
+.sp-form-shell {
+    max-width: 780px;
+}
+
+.sp-form-card {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-dark);
+    border-radius: 1rem;
+    padding: 1.75rem;
+}
+
+.sp-form-label {
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+}
+
+.sp-input,
+.sp-input.form-control,
+.sp-input.form-select {
+    background-color: #18181b;
+    border: 1px solid var(--border-dark);
+    color: var(--text-primary);
+    border-radius: 0.6rem;
+    padding: 0.65rem 0.9rem;
+    color-scheme: dark;
+}
+
+.sp-input::placeholder {
+    color: var(--text-muted);
+}
+
+.sp-input:focus {
+    background-color: #1d1d21;
+    border-color: var(--soft-blue);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 2px rgba(189, 240, 253, 0.18);
+}
+
+.sp-input.is-invalid {
+    border-color: var(--coral-orange);
+}
+
+.sp-input option {
+    background-color: #18181b;
+    color: var(--text-primary);
+}
+
+.btn-outline-light-dark {
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid rgba(189, 240, 253, 0.35);
+    border-radius: 0.6rem;
+    font-weight: 600;
+}
+
+.btn-outline-light-dark:hover {
+    background-color: #1f1f24;
+    color: var(--soft-blue);
+    border-color: var(--soft-blue);
+}
+
+.btn-ghost-dark {
+    background-color: #1b1b1f;
+    color: var(--text-muted);
+    border: 1px solid var(--border-dark);
+    border-radius: 0.6rem;
+    font-weight: 600;
+}
+
+.btn-ghost-dark:hover {
+    background-color: #26262b;
+    color: var(--text-primary);
+}
+
+.btn-cancel-outline {
+    background-color: transparent;
+    color: var(--coral-orange);
+    border: 1px solid rgba(253, 110, 110, 0.45);
+    border-radius: 0.6rem;
+    font-weight: 600;
+}
+
+.btn-cancel-outline:hover {
+    background-color: rgba(253, 110, 110, 0.12);
+    color: #ff9494;
+}
+
 .pagination-bar {
     background-color: var(--bg-panel);
     border: 1px solid var(--border-dark);
